@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KidsGift Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3ead0;color:#1F2340;font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+.w{max-width:640px;margin:0 auto;background:#FFF8E7;min-height:100vh;padding-bottom:40px}
+header{background:#1F2340;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:18px}#st{font-size:12px;color:#FFC93C}
+.tabs{display:flex;gap:6px;padding:12px 12px 0;overflow-x:auto}
+.tabs button{border:0;background:#fff;border-radius:99px;padding:9px 16px;font-weight:700;cursor:pointer;color:#1F2340;white-space:nowrap}
+.tabs button.on{background:#2F80ED;color:#fff}
+main{padding:14px 12px}
+h3{margin:18px 0 10px}
+.f{display:grid;gap:10px;background:#fff;border-radius:16px;padding:14px}
+label{display:grid;gap:4px;font-weight:700;font-size:13px}
+input,select{width:100%;padding:10px;border:2px solid #f0e3b8;border-radius:10px;font:inherit;background:#fff;color:#1F2340}
+input[type=checkbox]{width:auto}.ck{display:flex;align-items:center;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b{border:0;border-radius:12px;padding:11px 16px;font-weight:800;background:#FFC93C;color:#1F2340;cursor:pointer;font-size:15px}
+.b.g{background:#e6e8f2}.b.r{background:#FF6B6B;color:#fff}.b.s{padding:7px 12px;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin-bottom:8px}
+.row .t{flex:1;min-width:0}.row .t div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{opacity:.65}.row .e{font-size:26px}
+.note{background:#e8f1ff;border-radius:12px;padding:12px;font-size:13px}
+.ok{color:#0f9d63;font-weight:700}.er{color:#d63b3b;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2F80ED;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="w">
+<header><b>KidsGift Admin</b><span id="st"></span></header>
+<div class="tabs" id="tabs"></div>
+<main id="m">Loading...</main>
+</div>
+<script>
+let D,LIVE,T='p',E=-1,MSG='';
+const TABS={p:'Products',c:'Categories',s:'Settings',pub:'Publish'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const inp=(k,l,v,p)=>`<label>${l}<input id="f_${k}" value="${esc(v)}" ${p?`placeholder="${esc(p)}"`:''}></label>`;
+const val=k=>$('f_'+k).value.trim();
+const cfg=()=>{try{return JSON.parse(localStorage.getItem('gh')||'{}')}catch(e){return{}}};
+function persist(){try{localStorage.setItem('draft',JSON.stringify(D))}catch(e){}$('st').textContent='Unpublished changes'}
+function draw(){
+  $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="T='${k}';E=-1;MSG='';draw()">${v}</button>`).join('');
+  $('m').innerHTML={p:tabP,c:tabC,s:tabS,pub:tabPub}[T]();
+}
+/* Products */
+function tabP(){
+  const p=E>=0?D.products[E]:{active:true,category:(D.categories[0]||{}).id};
+  return `<div class="f"><b>${E>=0?'Product edit karein':'Naya product jodein'}</b>
+  ${inp('title','Product ka naam',p.title)}
+  <label>Category<select id="f_category">${D.categories.map(c=>`<option value="${esc(c.id)}" ${p.category===c.id?'selected':''}>${esc(c.emoji)} ${esc(c.name)}</option>`).join('')}</select></label>
+  ${inp('link','Amazon affiliate link',p.link,'https://www.amazon.in/dp/...')}
+  ${inp('image','Image URL (optional)',p.image,'https://...')}
+  <div class="two">${inp('price','Price ₹ (optional)',p.price)}${inp('mrp','MRP ₹ (optional)',p.mrp)}</div>
+  ${inp('deal','Offer text',p.deal,'Up to 40% off')}
+  <label>Badge<select id="f_badge">${['','Hot','Sale','New','Best'].map(b=>`<option value="${b}" ${p.badge===b?'selected':''}>${b||'Koi nahi'}</option>`).join('')}</select></label>
+  <label class="ck"><input type="checkbox" id="f_featured" ${p.featured?'checked':''}> Home par "Hot deals" me dikhayein</label>
+  <label class="ck"><input type="checkbox" id="f_active" ${p.active!==false?'checked':''}> Site par dikhayein</label>
+  <div><button class="b" onclick="saveP()">Save product</button> ${E>=0?'<button class="b g" onclick="E=-1;draw()">Cancel</button>':''}</div>
+  <div class="er">${MSG}</div></div>
+  <h3>Products (${D.products.length})</h3>
+  ${D.products.map((p,i)=>`<div class="row"><div class="e">${esc((D.categories.find(c=>c.id===p.category)||{}).emoji||'🎁')}</div><div class="t"><div><b>${esc(p.title)}</b></div><small>${p.active===false?'Hidden':'Live'}${p.badge?' · '+esc(p.badge):''}</small></div><button class="b s g" onclick="E=${i};MSG='';draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delP(${i})">Delete</button></div>`).join('')||'<div class="note">Abhi koi product nahi hai. Upar form se pehla product jodein.</div>'}`;
+}
+function saveP(){
+  const o={title:val('title'),category:val('category'),link:val('link'),image:val('image'),price:val('price'),mrp:val('mrp'),deal:val('deal'),badge:val('badge'),featured:$('f_featured').checked,active:$('f_active').checked};
+  if(!o.title||!/^https?:\/\//.test(o.link)){MSG='Naam aur Amazon link (https:// se shuru) zaroori hai.';draw();return}
+  if(E>=0){o.id=D.products[E].id;D.products[E]=o}else{o.id='p'+Date.now();D.products.unshift(o)}
+  E=-1;MSG='';persist();draw();
+}
+function delP(i){if(confirm('Ye product delete karein?')){D.products.splice(i,1);E=-1;persist();draw()}}
+/* Categories */
+function tabC(){
+  return `<div class="f"><b>Nayi category</b><div class="two">${inp('cname','Naam','')}${inp('cemoji','Emoji','🎁')}</div><div><button class="b" onclick="addC()">Add category</button></div><div class="er">${MSG}</div></div>
+  <h3>Categories (${D.categories.length})</h3>
+  ${D.categories.map((c,i)=>`<div class="row"><div class="e">${esc(c.emoji)}</div><div class="t"><div><b>${esc(c.name)}</b></div><small>${D.products.filter(p=>p.category===c.id).length} products</small></div><button class="b s g" onclick="mvC(${i})">Upar</button><button class="b s r" onclick="delC(${i})">Delete</button></div>`).join('')}`;
+}
+function addC(){
+  const n=val('cname'),e=val('cemoji')||'🎁',id=n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'cat'+Date.now();
+  if(!n){MSG='Category ka naam likhein.';draw();return}
+  if(D.categories.some(c=>c.id===id)){MSG='Ye category pehle se hai.';draw();return}
+  D.categories.push({id,name:n,emoji:e});MSG='';persist();draw();
+}
+function mvC(i){if(i>0){const c=D.categories.splice(i,1)[0];D.categories.splice(i-1,0,c);persist();draw()}}
+function delC(i){
+  const c=D.categories[i],n=D.products.filter(p=>p.category===c.id).length;
+  if(n){MSG=`"${c.name}" me ${n} products hain. Pehle unki category badlein ya unhe delete karein.`;draw();return}
+  if(confirm('Category delete karein?')){D.categories.splice(i,1);MSG='';persist();draw()}
+}
+/* Settings */
+function tabS(){
+  const s=D.settings;
+  return `<div class="f"><b>Site settings</b>
+  ${inp('siteName','Site ka naam',s.siteName)}${inp('heroTitle','Banner heading',s.heroTitle)}${inp('heroSub','Banner sub-text',s.heroSub)}
+  ${inp('tag','Amazon Associates tag (jaise kidsgift-21)',s.tag,'tag-21')}
+  ${inp('blogUrl','Blog link',s.blogUrl)}
+  <div class="note">Tag bharne par har amazon.in link me tag apne aap jud jaata hai. amzn.to jaise short links me tag nahi judta, unhe SiteStripe se tag ke saath hi banayein.</div>
+  <div><button class="b" onclick="saveS()">Save settings</button></div></div>`;
+}
+function saveS(){['siteName','heroTitle','heroSub','tag','blogUrl'].forEach(k=>D.settings[k]=val(k));persist();MSG='';alert('Settings save ho gayi (draft). Publish tab se live karein.')}
+/* Publish */
+function tabPub(){
+  const c=cfg();
+  return `<div class="f"><b>GitHub se connect karein</b>
+  ${inp('repo','Repository (username/repo)',c.repo,'rahul/kidsgift-deals')}
+  ${inp('branch','Branch',c.branch||'main')}
+  <label>Personal access token<input id="f_token" type="password" value="${esc(c.token)}" placeholder="github_pat_..."></label>
+  <div class="note">Token sirf is device ke browser me rehta hai. GitHub me Fine-grained token banayein, sirf isi repo ke liye, "Contents: Read and write" permission ke saath.</div>
+  <div><button class="b" onclick="pub()">GitHub par publish karein</button></div>
+  <div id="pmsg"></div></div>
+  <h3>Dusre options</h3>
+  <div class="f"><div><button class="b g" onclick="dl()">products.json download karein</button></div>
+  <div><button class="b g" onclick="resetD()">Draft hatakar live data dobara laayein</button></div></div>`;
+}
+async function pub(){
+  const c={repo:val('repo'),branch:val('branch')||'main',token:$('f_token').value.trim()},m=$('pmsg');
+  try{localStorage.setItem('gh',JSON.stringify(c))}catch(e){}
+  if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)||!c.token){m.innerHTML='<span class="er">Repo (username/repo) aur token dono bharein.</span>';return}
+  m.textContent='Publish ho raha hai...';
+  const u=`https://api.github.com/repos/${c.repo}/contents/products.json`,h={Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'};
+  try{
+    let sha;const r=await fetch(u+'?ref='+encodeURIComponent(c.branch),{headers:h});
+    if(r.ok)sha=(await r.json()).sha;else if(r.status!==404)throw new Error('GitHub error '+r.status+(r.status===401?' (token galat ya expire)':''));
+    const body={message:'Update deals from admin',content:btoa(unescape(encodeURIComponent(JSON.stringify(D,null,2)+'\n'))),branch:c.branch};if(sha)body.sha=sha;
+    const w=await fetch(u,{method:'PUT',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!w.ok)throw new Error('Publish fail: '+w.status+(w.status===403||w.status===404?' (token permission ya repo naam check karein)':''));
+    try{localStorage.removeItem('draft')}catch(e){}
+    $('st').textContent='';m.innerHTML='<span class="ok">Publish ho gaya. Site 1-2 minute me update hogi.</span>';
+  }catch(e){m.innerHTML='<span class="er">'+esc(e.message)+'</span>'}
+}
+function dl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)+'\n'],{type:'application/json'}));a.download='products.json';a.click()}
+function resetD(){if(confirm('Saare unpublished changes hat jayenge. Aage badhein?')){try{localStorage.removeItem('draft')}catch(e){}D=JSON.parse(JSON.stringify(LIVE));$('st').textContent='';draw()}}
+(async()=>{
+  try{LIVE=await (await fetch('products.json?v='+Date.now())).json()}catch(e){LIVE={settings:{},categories:[],products:[]}}
+  let d=null;try{d=JSON.parse(localStorage.getItem('draft')||'null')}catch(e){}
+  D=d||JSON.parse(JSON.stringify(LIVE));if(d)$('st').textContent='Unpublished changes';draw();
+})();
+</script>
+</body>
+</html>

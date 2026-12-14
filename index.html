@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KidsGift Deals - Bachon ke gifts par Amazon offers</title>
+<meta name="description" content="Kids ke toys, educational games, puzzles aur gifts par Amazon ke latest offers aur sale.">
+<meta name="theme-color" content="#1F2340">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1F2340;--sun:#FFC93C;--sky:#2F80ED;--coral:#FF6B6B;--mint:#3DDC97;--bg:#FFF8E7}
+*{box-sizing:border-box}
+body{margin:0;background:#f3ead0;color:var(--ink);font:400 15px/1.45 Nunito,system-ui,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg)}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;margin:0;line-height:1.1}
+.hero{background:var(--ink);color:#fff;padding:calc(22px + env(safe-area-inset-top,0px)) 20px 28px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.hero small{color:var(--sun);font-weight:800;font-size:14px}
+.hero h1{font-size:32px;font-weight:800;margin:8px 0 6px;max-width:75%}
+.hero p{margin:0 0 16px;opacity:.85;max-width:70%}
+.hero .bub{position:absolute;right:-6px;top:26px;font-size:76px;line-height:1;transform:rotate(10deg);filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.btn{display:inline-block;background:var(--coral);color:#fff;border:0;border-radius:99px;padding:11px 22px;font:800 15px Nunito,sans-serif;text-decoration:none;cursor:pointer}
+.sec{padding:22px 16px 0}
+.sec h2{font-size:21px;font-weight:800;margin-bottom:12px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
+.cat{background:none;border:0;text-align:center;font:700 12px/1.2 Nunito,sans-serif;color:var(--ink);cursor:pointer;padding:0}
+.cat i{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 6px;border-radius:50%;font-style:normal;font-size:29px;background:var(--c)}
+.cat.on i{outline:3px solid var(--ink)}
+.rail{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:0 16px 6px;scroll-snap-type:x mandatory}
+.rail .card{flex:0 0 156px;scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;border:2px solid #f0e3b8}
+.pic{aspect-ratio:1;background:#FFF1C2;display:grid;place-items:center;font-size:52px;position:relative}
+.pic img{width:100%;height:100%;object-fit:contain;background:#fff}
+.tag{position:absolute;left:8px;top:8px;background:var(--coral);color:#fff;font:800 11px Nunito,sans-serif;padding:3px 9px;border-radius:99px}
+.cb{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.cb h3{font:800 14px/1.25 Nunito,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr b{font-size:16px}.pr s{opacity:.55;margin-left:6px;font-size:13px}.pr em{color:#0f9d63;font-style:normal;font-weight:800;margin-left:6px;font-size:13px}
+.deal{font-size:12px;color:#0f9d63;font-weight:800}
+.buy{margin-top:auto;text-align:center;background:var(--sun);color:var(--ink);border-radius:12px;padding:9px;font-weight:800;text-decoration:none;font-size:13px}
+.buy:focus-visible,.btn:focus-visible,.cat:focus-visible,nav button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.q{width:100%;border:2px solid #f0e3b8;background:#fff;border-radius:14px;padding:13px 14px;font:700 16px Nunito,sans-serif;color:var(--ink)}
+.empty{padding:28px 8px;text-align:center;opacity:.75}
+.foot{padding:26px 20px 8px;font-size:12px;opacity:.75;text-align:center}
+.foot a{color:var(--sky)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#fff;border-top:2px solid #f0e3b8;display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border:0;font:800 11px Nunito,sans-serif;color:#7a7d99;padding:4px 0;cursor:pointer}
+nav button span{display:block;font-size:22px}
+nav button.on{color:var(--sky)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav aria-label="Main">
+  <button data-v="home"><span>🏠</span>Home</button>
+  <button data-v="search"><span>🔍</span>Search</button>
+  <button data-v="deals"><span>🏷️</span>Deals</button>
+  <button data-v="cats"><span>🧸</span>Categories</button>
+</nav>
+<script>
+let D={settings:{},categories:[],products:[]},view='home',cat='',q='';
+const COL=['#FFE08A','#BFDBFE','#FFC9C9','#B7F0D5','#E4D4FF','#FFD8A8'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const act=()=>D.products.filter(p=>p.active!==false);
+const off=p=>(+p.mrp>+p.price&&+p.price>0)?Math.round((1-p.price/p.mrp)*100):0;
+const emo=id=>(D.categories.find(c=>c.id===id)||{}).emoji||'🎁';
+function link(u){try{const x=new URL(u),t=D.settings.tag;if(t&&/(^|\.)amazon\./.test(x.hostname)&&!x.searchParams.has('tag'))x.searchParams.set('tag',t);return x.href}catch(e){return u}}
+function card(p){
+  const o=off(p);
+  const img=p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
+  return `<div class="card"><div class="pic">${emo(p.category)}${img}${p.badge?`<span class="tag">${esc(p.badge)}</span>`:''}</div>
+  <div class="cb"><h3>${esc(p.title)}</h3>
+  ${p.price?`<div class="pr"><b>₹${esc(p.price)}</b>${o?`<s>₹${esc(p.mrp)}</s><em>${o}% off</em>`:''}</div>`:''}
+  ${p.deal?`<div class="deal">${esc(p.deal)}</div>`:''}
+  <a class="buy" href="${esc(link(p.link))}" target="_blank" rel="sponsored nofollow noopener">Amazon par dekhein</a></div></div>`;
+}
+const cats=(n)=>`<div class="cats">${D.categories.slice(0,n||99).map((c,i)=>`<button class="cat ${cat===c.id&&view==='cats'?'on':''}" style="--c:${COL[i%6]}" onclick="go('cats','${esc(c.id)}')"><i>${esc(c.emoji)}</i>${esc(c.name)}</button>`).join('')}</div>`;
+const list=a=>a.length?`<div class="grid">${a.map(card).join('')}</div>`:`<div class="empty">Abhi yahan koi deal nahi hai. Jaldi wapas aayein!</div>`;
+function render(){
+  const s=D.settings,A=act();let h='';
+  if(view==='home'){
+    const hot=A.filter(p=>p.featured);
+    h=`<header class="hero"><div class="bub">🎁</div><small>${esc(s.siteName||'KidsGift Deals')}</small><h1>${esc(s.heroTitle||'Kids gifts par offers')}</h1><p>${esc(s.heroSub||'')}</p><button class="btn" onclick="go('deals')">Aaj ke deals dekhein</button></header>
+    <section class="sec"><h2>Categories</h2>${cats(8)}</section>
+    ${hot.length?`<section class="sec"><h2>Hot deals</h2><div class="rail">${hot.map(card).join('')}</div></section>`:''}
+    <section class="sec"><h2>Sabhi products</h2>${list(A)}</section>`;
+  }else if(view==='search'){
+    h=`<section class="sec" style="padding-top:calc(22px + env(safe-area-inset-top,0px))"><h2>Search</h2><input class="q" id="q" type="search" placeholder="Toy, game, puzzle..." value="${esc(q)}" oninput="q=this.value;res()"><div id="res" style="margin-top:14px"></div></section>`;
+  }else if(view==='deals'){
+    const d=A.filter(p=>p.badge||off(p)||p.deal).sort((a,b)=>off(b)-off(a));
+    h=`<section class="sec" style="padding-top:calc(22px + env(safe-area-inset-top,0px))"><h2>Deals & offers</h2>${list(d)}</section>`;
+  }else{
+    const f=cat?A.filter(p=>p.category===cat):A,c=D.categories.find(c=>c.id===cat);
+    h=`<section class="sec" style="padding-top:calc(22px + env(safe-area-inset-top,0px))"><h2>Categories</h2>${cats()}</section>
+    <section class="sec"><h2>${c?esc(c.name):'Sabhi products'}</h2>${list(f)}</section>`;
+  }
+  h+=`<footer class="foot">As an Amazon Associate we earn from qualifying purchases. Price aur offer Amazon par badal sakte hain, kharidne se pehle check karein.<br><a href="${esc(s.blogUrl||'#')}">Blog: kidsgift.in</a></footer>`;
+  $('#app').innerHTML=h;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  if(view==='search')res();
+}
+function res(){
+  const t=q.trim().toLowerCase(),r=$('#res');if(!r)return;
+  r.innerHTML=t?list(act().filter(p=>(p.title+' '+(p.deal||'')+' '+((D.categories.find(c=>c.id===p.category)||{}).name||'')).toLowerCase().includes(t))):'<div class="empty">Kuch type karein, jaise "puzzle"</div>';
+}
+function go(v,c){view=v;if(c!==undefined)cat=c;render();scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v,b.dataset.v==='cats'?'':undefined));
+fetch('products.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>{$('#app').innerHTML='<div class="empty">Deals load nahi ho paaye. Thodi der baad try karein.</div>'});
+</script>
+</body>
+</html>

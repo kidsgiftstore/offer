@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "siteName": "KidsGift Deals",
+    "heroTitle": "Bachon ke gifts par Amazon offers",
+    "heroSub": "Toys, games aur gifts ke best deals ek jagah",
+    "tag": "",
+    "blogUrl": "https://www.kidsgift.in"
+  },
+  "categories": [
+    { "id": "soft-toys", "name": "Soft Toys", "emoji": "🧸" },
+    { "id": "educational-games", "name": "Educational Games", "emoji": "🧠" },
+    { "id": "puzzles", "name": "Puzzles", "emoji": "🧩" },
+    { "id": "board-games", "name": "Board Games", "emoji": "🎲" },
+    { "id": "arts-crafts", "name": "Arts & Crafts", "emoji": "🎨" },
+    { "id": "sports-games", "name": "Sports & Games", "emoji": "⚽" },
+    { "id": "ride-on", "name": "Ride-on & Cars", "emoji": "🚗" },
+    { "id": "dolls", "name": "Dolls", "emoji": "👧" },
+    { "id": "kids-bags", "name": "Kids Bags", "emoji": "🎒" },
+    { "id": "return-gifts", "name": "Return Gifts", "emoji": "🎁" }
+  ],
+  "products": [
+    { "id": "p1", "title": "Soft toys for kids - aaj ke deals dekhein", "category": "soft-toys", "link": "https://www.amazon.in/s?k=soft+toys+for+kids", "image": "", "price": "", "mrp": "", "deal": "Latest offers Amazon par", "badge": "Hot", "featured": true, "active": true },
+    { "id": "p2", "title": "Educational games & learning kits", "category": "educational-games", "link": "https://www.amazon.in/s?k=educational+games+for+kids", "image": "", "price": "", "mrp": "", "deal": "Seekhna bhi, khelna bhi", "badge": "Best", "featured": true, "active": true },
+    { "id": "p3", "title": "Jigsaw puzzles for kids", "category": "puzzles", "link": "https://www.amazon.in/s?k=puzzles+for+kids", "image": "", "price": "", "mrp": "", "deal": "", "badge": "", "featured": false, "active": true },
+    { "id": "p4", "title": "Board games for family time", "category": "board-games", "link": "https://www.amazon.in/s?k=board+games+for+kids", "image": "", "price": "", "mrp": "", "deal": "", "badge": "Sale", "featured": true, "active": true },
+    { "id": "p5", "title": "Art & craft kits", "category": "arts-crafts", "link": "https://www.amazon.in/s?k=art+and+craft+kit+for+kids", "image": "", "price": "", "mrp": "", "deal": "", "badge": "New", "featured": false, "active": true },
+    { "id": "p6", "title": "Kids ride-on cars & toy vehicles", "category": "ride-on", "link": "https://www.amazon.in/s?k=ride+on+car+for+kids", "image": "", "price": "", "mrp": "", "deal": "Birthday gift ke liye", "badge": "Hot", "featured": true, "active": true },
+    { "id": "p7", "title": "School bags for kids", "category": "kids-bags", "link": "https://www.amazon.in/s?k=kids+school+bag", "image": "", "price": "", "mrp": "", "deal": "", "badge": "", "featured": false, "active": true },
+    { "id": "p8", "title": "Birthday return gifts", "category": "return-gifts", "link": "https://www.amazon.in/s?k=return+gifts+for+kids+birthday", "image": "", "price": "", "mrp": "", "deal": "Bulk me bhi", "badge": "", "featured": false, "active": true }
+  ]
+}
