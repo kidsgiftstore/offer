@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,28 +7,29 @@
 <title>KidsGift Admin</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3ead0;color:#1F2340;font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
-.w{max-width:640px;margin:0 auto;background:#FFF8E7;min-height:100vh;padding-bottom:40px}
-header{background:#1F2340;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:18px}#st{font-size:12px;color:#FFC93C}
+body{margin:0;background:#f5f5f7;color:#111114;font:15px/1.45 Inter,system-ui,"Segoe UI",Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;background:#fff;min-height:100vh;padding-bottom:40px}
+header{background:#101014;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:18px}#st{font-size:12px;color:#ffb98f}
 .tabs{display:flex;gap:6px;padding:12px 12px 0;overflow-x:auto}
-.tabs button{border:0;background:#fff;border-radius:99px;padding:9px 16px;font-weight:700;cursor:pointer;color:#1F2340;white-space:nowrap}
-.tabs button.on{background:#2F80ED;color:#fff}
+.tabs button{border:0;background:#f5f5f7;border-radius:99px;padding:9px 16px;font-weight:600;cursor:pointer;color:#111114;white-space:nowrap}
+.tabs button.on{background:#6a1fc9;color:#fff}
 main{padding:14px 12px}
-h3{margin:18px 0 10px}
-.f{display:grid;gap:10px;background:#fff;border-radius:16px;padding:14px}
-label{display:grid;gap:4px;font-weight:700;font-size:13px}
-input,select{width:100%;padding:10px;border:2px solid #f0e3b8;border-radius:10px;font:inherit;background:#fff;color:#1F2340}
+h3{margin:20px 0 10px}
+.f{display:grid;gap:10px;background:#f5f5f7;border-radius:16px;padding:14px}
+label{display:grid;gap:4px;font-weight:600;font-size:13px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #dcdce6;border-radius:10px;font:inherit;background:#fff;color:#111114}
+textarea{min-height:120px}
 input[type=checkbox]{width:auto}.ck{display:flex;align-items:center;gap:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.b{border:0;border-radius:12px;padding:11px 16px;font-weight:800;background:#FFC93C;color:#1F2340;cursor:pointer;font-size:15px}
-.b.g{background:#e6e8f2}.b.r{background:#FF6B6B;color:#fff}.b.s{padding:7px 12px;font-size:13px}
-.row{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin-bottom:8px}
+.b{border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:#6a1fc9;color:#fff;cursor:pointer;font-size:15px}
+.b.g{background:#e6e6ee;color:#111114}.b.r{background:#e5484d}.b.s{padding:7px 12px;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #e7e7ee;border-radius:14px;padding:10px;margin-bottom:8px}
 .row .t{flex:1;min-width:0}.row .t div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row small{opacity:.65}.row .e{font-size:26px}
-.note{background:#e8f1ff;border-radius:12px;padding:12px;font-size:13px}
+.row small{color:#5c5c66}
+.note{background:#efe7fb;border-radius:12px;padding:12px;font-size:13px}
 .ok{color:#0f9d63;font-weight:700}.er{color:#d63b3b;font-weight:700}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2F80ED;outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2f80ed;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -38,104 +39,122 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <main id="m">Loading...</main>
 </div>
 <script>
-let D,LIVE,T='p',E=-1,MSG='';
+let D,LIVE,T='p',E=-1,EC=-1,MSG='',FS='';
 const TABS={p:'Products',c:'Categories',s:'Settings',pub:'Publish'};
+const ICONS=['gift','cake','gamepad','book','baby','rupee','party','heart','user','star','bag','bulb'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
 const inp=(k,l,v,p)=>`<label>${l}<input id="f_${k}" value="${esc(v)}" ${p?`placeholder="${esc(p)}"`:''}></label>`;
 const val=k=>$('f_'+k).value.trim();
 const cfg=()=>{try{return JSON.parse(localStorage.getItem('gh')||'{}')}catch(e){return{}}};
+const G=id=>D.categories.find(c=>c.id===id)||{subs:[]};
 function persist(){try{localStorage.setItem('draft',JSON.stringify(D))}catch(e){}$('st').textContent='Unpublished changes'}
 function draw(){
-  $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="T='${k}';E=-1;MSG='';draw()">${v}</button>`).join('');
+  $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="T='${k}';E=-1;EC=-1;MSG='';draw()">${v}</button>`).join('');
   $('m').innerHTML={p:tabP,c:tabC,s:tabS,pub:tabPub}[T]();
 }
 /* Products */
+const subOpts=(cid,cur)=>'<option value="">(No sub-category)</option>'+(G(cid).subs||[]).map(s=>`<option ${cur===s?'selected':''}>${esc(s)}</option>`).join('');
 function tabP(){
   const p=E>=0?D.products[E]:{active:true,category:(D.categories[0]||{}).id};
-  return `<div class="f"><b>${E>=0?'Product edit karein':'Naya product jodein'}</b>
-  ${inp('title','Product ka naam',p.title)}
-  <label>Category<select id="f_category">${D.categories.map(c=>`<option value="${esc(c.id)}" ${p.category===c.id?'selected':''}>${esc(c.emoji)} ${esc(c.name)}</option>`).join('')}</select></label>
+  const fq=FS.toLowerCase(),list=D.products.map((x,i)=>[x,i]).filter(([x])=>!fq||(x.title+' '+x.sub).toLowerCase().includes(fq));
+  return `<div class="f"><b>${E>=0?'Edit product':'Add new product'}</b>
+  ${inp('title','Product name',p.title)}
+  <div class="two"><label>Category<select id="f_category" onchange="$('f_sub').innerHTML=subOpts(this.value,'')">${D.categories.map(c=>`<option value="${esc(c.id)}" ${p.category===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+  <label>Sub-category<select id="f_sub">${subOpts(p.category,p.sub)}</select></label></div>
   ${inp('link','Amazon affiliate link',p.link,'https://www.amazon.in/dp/...')}
   ${inp('image','Image URL (optional)',p.image,'https://...')}
   <div class="two">${inp('price','Price ₹ (optional)',p.price)}${inp('mrp','MRP ₹ (optional)',p.mrp)}</div>
   ${inp('deal','Offer text',p.deal,'Up to 40% off')}
-  <label>Badge<select id="f_badge">${['','Hot','Sale','New','Best'].map(b=>`<option value="${b}" ${p.badge===b?'selected':''}>${b||'Koi nahi'}</option>`).join('')}</select></label>
-  <label class="ck"><input type="checkbox" id="f_featured" ${p.featured?'checked':''}> Home par "Hot deals" me dikhayein</label>
-  <label class="ck"><input type="checkbox" id="f_active" ${p.active!==false?'checked':''}> Site par dikhayein</label>
+  <label>Badge<select id="f_badge">${['','Hot','Sale','New','Best','Offer'].map(b=>`<option value="${b}" ${p.badge===b?'selected':''}>${b||'None'}</option>`).join('')}</select></label>
+  <label class="ck"><input type="checkbox" id="f_featured" ${p.featured?'checked':''}> Show in "Hot Deals" on Home</label>
+  <label class="ck"><input type="checkbox" id="f_active" ${p.active!==false?'checked':''}> Visible on site</label>
   <div><button class="b" onclick="saveP()">Save product</button> ${E>=0?'<button class="b g" onclick="E=-1;draw()">Cancel</button>':''}</div>
   <div class="er">${MSG}</div></div>
   <h3>Products (${D.products.length})</h3>
-  ${D.products.map((p,i)=>`<div class="row"><div class="e">${esc((D.categories.find(c=>c.id===p.category)||{}).emoji||'🎁')}</div><div class="t"><div><b>${esc(p.title)}</b></div><small>${p.active===false?'Hidden':'Live'}${p.badge?' · '+esc(p.badge):''}</small></div><button class="b s g" onclick="E=${i};MSG='';draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delP(${i})">Delete</button></div>`).join('')||'<div class="note">Abhi koi product nahi hai. Upar form se pehla product jodein.</div>'}`;
+  <input placeholder="Filter products..." value="${esc(FS)}" oninput="FS=this.value;drawList()" style="margin-bottom:10px">
+  <div id="pl">${plist(list)}</div>`;
 }
+function plist(list){return list.map(([p,i])=>`<div class="row"><div class="t"><div><b>${esc(p.title)}</b></div><small>${esc(G(p.category).name||'')}${p.sub?' › '+esc(p.sub):''} · ${p.active===false?'Hidden':'Live'}${p.badge?' · '+esc(p.badge):''}</small></div><button class="b s g" onclick="E=${i};MSG='';draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delP(${i})">Delete</button></div>`).join('')||'<div class="note">No products found.</div>'}
+function drawList(){const fq=FS.toLowerCase();$('pl').innerHTML=plist(D.products.map((x,i)=>[x,i]).filter(([x])=>!fq||(x.title+' '+x.sub).toLowerCase().includes(fq)))}
 function saveP(){
-  const o={title:val('title'),category:val('category'),link:val('link'),image:val('image'),price:val('price'),mrp:val('mrp'),deal:val('deal'),badge:val('badge'),featured:$('f_featured').checked,active:$('f_active').checked};
-  if(!o.title||!/^https?:\/\//.test(o.link)){MSG='Naam aur Amazon link (https:// se shuru) zaroori hai.';draw();return}
+  const o={title:val('title'),category:val('category'),sub:val('sub'),link:val('link'),image:val('image'),price:val('price'),mrp:val('mrp'),deal:val('deal'),badge:val('badge'),featured:$('f_featured').checked,active:$('f_active').checked};
+  if(!o.title||!/^https?:\/\//.test(o.link)){MSG='Name and Amazon link (starting with https://) are required.';draw();return}
   if(E>=0){o.id=D.products[E].id;D.products[E]=o}else{o.id='p'+Date.now();D.products.unshift(o)}
   E=-1;MSG='';persist();draw();
 }
-function delP(i){if(confirm('Ye product delete karein?')){D.products.splice(i,1);E=-1;persist();draw()}}
+function delP(i){if(confirm('Delete this product?')){D.products.splice(i,1);E=-1;persist();draw()}}
 /* Categories */
 function tabC(){
-  return `<div class="f"><b>Nayi category</b><div class="two">${inp('cname','Naam','')}${inp('cemoji','Emoji','🎁')}</div><div><button class="b" onclick="addC()">Add category</button></div><div class="er">${MSG}</div></div>
+  const c=EC>=0?D.categories[EC]:{icon:'gift',subs:[]};
+  return `<div class="f"><b>${EC>=0?'Edit category':'Add category'}</b>
+  ${inp('cname','Category name',c.name)}
+  <label>Icon<select id="f_cicon">${ICONS.map(i=>`<option ${c.icon===i?'selected':''}>${i}</option>`).join('')}</select></label>
+  <label>Tag on icon (optional)<select id="f_ctag">${['','Offer','New','dot'].map(t=>`<option value="${t}" ${c.tag===t?'selected':''}>${t===''?'None':t==='dot'?'Green dot':t}</option>`).join('')}</select></label>
+  <label>Sub-categories (one per line)<textarea id="f_csubs">${esc((c.subs||[]).join('\n'))}</textarea></label>
+  <div><button class="b" onclick="saveC()">Save category</button> ${EC>=0?'<button class="b g" onclick="EC=-1;draw()">Cancel</button>':''}</div>
+  <div class="er">${MSG}</div></div>
   <h3>Categories (${D.categories.length})</h3>
-  ${D.categories.map((c,i)=>`<div class="row"><div class="e">${esc(c.emoji)}</div><div class="t"><div><b>${esc(c.name)}</b></div><small>${D.products.filter(p=>p.category===c.id).length} products</small></div><button class="b s g" onclick="mvC(${i})">Upar</button><button class="b s r" onclick="delC(${i})">Delete</button></div>`).join('')}`;
+  ${D.categories.map((c,i)=>`<div class="row"><div class="t"><div><b>${esc(c.name)}</b></div><small>${(c.subs||[]).length} sub-categories · ${D.products.filter(p=>p.category===c.id).length} products</small></div><button class="b s g" onclick="mvC(${i})">Up</button><button class="b s g" onclick="EC=${i};MSG='';draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delC(${i})">Delete</button></div>`).join('')}`;
 }
-function addC(){
-  const n=val('cname'),e=val('cemoji')||'🎁',id=n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'cat'+Date.now();
-  if(!n){MSG='Category ka naam likhein.';draw();return}
-  if(D.categories.some(c=>c.id===id)){MSG='Ye category pehle se hai.';draw();return}
-  D.categories.push({id,name:n,emoji:e});MSG='';persist();draw();
+function saveC(){
+  const n=val('cname'),subs=[...new Set($('f_csubs').value.split('\n').map(x=>x.trim()).filter(Boolean))];
+  if(!n){MSG='Enter a category name.';draw();return}
+  const o={name:n,icon:val('cicon'),tag:val('ctag'),subs};
+  if(EC>=0){const old=D.categories[EC];D.categories[EC]={...old,...o}}
+  else{const id=n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'cat'+Date.now();if(D.categories.some(c=>c.id===id)){MSG='A category with this name already exists.';draw();return}D.categories.push({id,...o})}
+  EC=-1;MSG='';persist();draw();
 }
 function mvC(i){if(i>0){const c=D.categories.splice(i,1)[0];D.categories.splice(i-1,0,c);persist();draw()}}
 function delC(i){
   const c=D.categories[i],n=D.products.filter(p=>p.category===c.id).length;
-  if(n){MSG=`"${c.name}" me ${n} products hain. Pehle unki category badlein ya unhe delete karein.`;draw();return}
-  if(confirm('Category delete karein?')){D.categories.splice(i,1);MSG='';persist();draw()}
+  if(n){MSG=`"${c.name}" has ${n} products. Move or delete them first.`;draw();return}
+  if(confirm('Delete this category?')){D.categories.splice(i,1);MSG='';persist();draw()}
 }
 /* Settings */
 function tabS(){
   const s=D.settings;
   return `<div class="f"><b>Site settings</b>
-  ${inp('siteName','Site ka naam',s.siteName)}${inp('heroTitle','Banner heading',s.heroTitle)}${inp('heroSub','Banner sub-text',s.heroSub)}
-  ${inp('tag','Amazon Associates tag (jaise kidsgift-21)',s.tag,'tag-21')}
+  ${inp('siteName','Site name',s.siteName)}${inp('introText','Banner small text',s.introText)}${inp('heroSub','Banner sub-text',s.heroSub)}${inp('btnText','Banner button text',s.btnText)}
+  ${inp('tag','Amazon Associates tag (e.g. kidsgift-21)',s.tag,'yourtag-21')}
   ${inp('blogUrl','Blog link',s.blogUrl)}
-  <div class="note">Tag bharne par har amazon.in link me tag apne aap jud jaata hai. amzn.to jaise short links me tag nahi judta, unhe SiteStripe se tag ke saath hi banayein.</div>
+  <div class="note">When a tag is set, it is added to every amazon.in link automatically. Short links like amzn.to cannot take a tag, so create those from SiteStripe with your tag already in them.</div>
   <div><button class="b" onclick="saveS()">Save settings</button></div></div>`;
 }
-function saveS(){['siteName','heroTitle','heroSub','tag','blogUrl'].forEach(k=>D.settings[k]=val(k));persist();MSG='';alert('Settings save ho gayi (draft). Publish tab se live karein.')}
+function saveS(){['siteName','introText','heroSub','btnText','tag','blogUrl'].forEach(k=>D.settings[k]=val(k));persist();alert('Settings saved as draft. Use the Publish tab to make them live.')}
 /* Publish */
 function tabPub(){
   const c=cfg();
-  return `<div class="f"><b>GitHub se connect karein</b>
-  ${inp('repo','Repository (username/repo)',c.repo,'rahul/kidsgift-deals')}
+  return `<div class="f"><b>Connect to GitHub</b>
+  ${inp('repo','Repository (username/repo)',c.repo,'rahul/kidsgift')}
   ${inp('branch','Branch',c.branch||'main')}
+  ${inp('path','Path of products.json in the repo',c.path||'products.json','public/products.json')}
   <label>Personal access token<input id="f_token" type="password" value="${esc(c.token)}" placeholder="github_pat_..."></label>
-  <div class="note">Token sirf is device ke browser me rehta hai. GitHub me Fine-grained token banayein, sirf isi repo ke liye, "Contents: Read and write" permission ke saath.</div>
-  <div><button class="b" onclick="pub()">GitHub par publish karein</button></div>
+  <div class="note">The token stays only in this browser. Create a fine-grained token for this one repo with "Contents: Read and write" permission.</div>
+  <div><button class="b" onclick="pub()">Publish to GitHub</button></div>
   <div id="pmsg"></div></div>
-  <h3>Dusre options</h3>
-  <div class="f"><div><button class="b g" onclick="dl()">products.json download karein</button></div>
-  <div><button class="b g" onclick="resetD()">Draft hatakar live data dobara laayein</button></div></div>`;
+  <h3>Other options</h3>
+  <div class="f"><div><button class="b g" onclick="dl()">Download products.json</button></div>
+  <div><button class="b g" onclick="resetD()">Discard draft and reload live data</button></div></div>`;
 }
 async function pub(){
-  const c={repo:val('repo'),branch:val('branch')||'main',token:$('f_token').value.trim()},m=$('pmsg');
+  const c={repo:val('repo'),branch:val('branch')||'main',path:val('path')||'products.json',token:$('f_token').value.trim()},m=$('pmsg');
   try{localStorage.setItem('gh',JSON.stringify(c))}catch(e){}
-  if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)||!c.token){m.innerHTML='<span class="er">Repo (username/repo) aur token dono bharein.</span>';return}
-  m.textContent='Publish ho raha hai...';
-  const u=`https://api.github.com/repos/${c.repo}/contents/products.json`,h={Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'};
+  if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)||!c.token){m.innerHTML='<span class="er">Enter the repo (username/repo) and the token.</span>';return}
+  m.textContent='Publishing...';
+  const u=`https://api.github.com/repos/${c.repo}/contents/${c.path.replace(/^\/+/,'')}`,h={Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'};
   try{
     let sha;const r=await fetch(u+'?ref='+encodeURIComponent(c.branch),{headers:h});
-    if(r.ok)sha=(await r.json()).sha;else if(r.status!==404)throw new Error('GitHub error '+r.status+(r.status===401?' (token galat ya expire)':''));
+    if(r.ok)sha=(await r.json()).sha;else if(r.status!==404)throw new Error('GitHub error '+r.status+(r.status===401?' (token is wrong or expired)':''));
     const body={message:'Update deals from admin',content:btoa(unescape(encodeURIComponent(JSON.stringify(D,null,2)+'\n'))),branch:c.branch};if(sha)body.sha=sha;
     const w=await fetch(u,{method:'PUT',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(!w.ok)throw new Error('Publish fail: '+w.status+(w.status===403||w.status===404?' (token permission ya repo naam check karein)':''));
+    if(!w.ok)throw new Error('Publish failed: '+w.status+(w.status===403||w.status===404?' (check token permission, repo name and path)':''));
     try{localStorage.removeItem('draft')}catch(e){}
-    $('st').textContent='';m.innerHTML='<span class="ok">Publish ho gaya. Site 1-2 minute me update hogi.</span>';
+    $('st').textContent='';m.innerHTML='<span class="ok">Published. The site updates in 1-2 minutes.</span>';
   }catch(e){m.innerHTML='<span class="er">'+esc(e.message)+'</span>'}
 }
 function dl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)+'\n'],{type:'application/json'}));a.download='products.json';a.click()}
-function resetD(){if(confirm('Saare unpublished changes hat jayenge. Aage badhein?')){try{localStorage.removeItem('draft')}catch(e){}D=JSON.parse(JSON.stringify(LIVE));$('st').textContent='';draw()}}
+function resetD(){if(confirm('All unpublished changes will be lost. Continue?')){try{localStorage.removeItem('draft')}catch(e){}D=JSON.parse(JSON.stringify(LIVE));$('st').textContent='';draw()}}
 (async()=>{
   try{LIVE=await (await fetch('products.json?v='+Date.now())).json()}catch(e){LIVE={settings:{},categories:[],products:[]}}
   let d=null;try{d=JSON.parse(localStorage.getItem('draft')||'null')}catch(e){}
