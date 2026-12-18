@@ -9,11 +9,11 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f5f5f7;color:#111114;font:15px/1.45 Inter,system-ui,"Segoe UI",Roboto,sans-serif}
 .w{max-width:760px;margin:0 auto;background:#fff;min-height:100vh;padding-bottom:40px}
-header{background:#101014;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+header{background:#1B1033;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
 header b{font-size:18px}#st{font-size:12px;color:#ffb98f}
 .tabs{display:flex;gap:6px;padding:12px 12px 0;overflow-x:auto}
 .tabs button{border:0;background:#f5f5f7;border-radius:99px;padding:9px 16px;font-weight:600;cursor:pointer;color:#111114;white-space:nowrap}
-.tabs button.on{background:#6a1fc9;color:#fff}
+.tabs button.on{background:#E6296F;color:#fff}
 main{padding:14px 12px}
 h3{margin:20px 0 10px}
 .f{display:grid;gap:10px;background:#f5f5f7;border-radius:16px;padding:14px}
@@ -22,12 +22,12 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #dcdce6;border-ra
 textarea{min-height:120px}
 input[type=checkbox]{width:auto}.ck{display:flex;align-items:center;gap:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.b{border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:#6a1fc9;color:#fff;cursor:pointer;font-size:15px}
+.b{border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:#E6296F;color:#fff;cursor:pointer;font-size:15px}
 .b.g{background:#e6e6ee;color:#111114}.b.r{background:#e5484d}.b.s{padding:7px 12px;font-size:13px}
 .row{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #e7e7ee;border-radius:14px;padding:10px;margin-bottom:8px}
 .row .t{flex:1;min-width:0}.row .t div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row small{color:#5c5c66}
-.note{background:#efe7fb;border-radius:12px;padding:12px;font-size:13px}
+.note{background:#FFE3EE;border-radius:12px;padding:12px;font-size:13px}
 .ok{color:#0f9d63;font-weight:700}.er{color:#d63b3b;font-weight:700}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2f80ed;outline-offset:2px}
 </style>
@@ -40,7 +40,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 <script>
 let D,LIVE,T='p',E=-1,EC=-1,MSG='',FS='';
-const TABS={p:'Products',c:'Categories',s:'Settings',pub:'Publish'};
+const TABS={p:'Products',c:'Categories',b:'Blog posts',s:'Settings',pub:'Publish'};
+let EP=-1;
 const ICONS=['gift','cake','gamepad','book','baby','rupee','party','heart','user','star','bag','bulb'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
@@ -50,8 +51,8 @@ const cfg=()=>{try{return JSON.parse(localStorage.getItem('gh')||'{}')}catch(e){
 const G=id=>D.categories.find(c=>c.id===id)||{subs:[]};
 function persist(){try{localStorage.setItem('draft',JSON.stringify(D))}catch(e){}$('st').textContent='Unpublished changes'}
 function draw(){
-  $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="T='${k}';E=-1;EC=-1;MSG='';draw()">${v}</button>`).join('');
-  $('m').innerHTML={p:tabP,c:tabC,s:tabS,pub:tabPub}[T]();
+  $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="T='${k}';E=-1;EC=-1;EP=-1;MSG='';draw()">${v}</button>`).join('');
+  $('m').innerHTML={p:tabP,c:tabC,b:tabB,s:tabS,pub:tabPub}[T]();
 }
 /* Products */
 const subOpts=(cid,cur)=>'<option value="">(No sub-category)</option>'+(G(cid).subs||[]).map(s=>`<option ${cur===s?'selected':''}>${esc(s)}</option>`).join('');
@@ -114,14 +115,37 @@ function delC(i){
 /* Settings */
 function tabS(){
   const s=D.settings;
-  return `<div class="f"><b>Site settings</b>
-  ${inp('siteName','Site name',s.siteName)}${inp('introText','Banner small text',s.introText)}${inp('heroSub','Banner sub-text',s.heroSub)}${inp('btnText','Banner button text',s.btnText)}
+  return `<div class="f"><b>Hero banner</b>
+  ${inp('heroTag','Small tag',s.heroTag)}${inp('heroTitle','Headline (wrap words in *stars* to highlight)',s.heroTitle)}${inp('heroSub','Sub-text',s.heroSub)}${inp('btnText','Main button text',s.btnText)}
+  ${inp('ticker','Top ticker (separate messages with |)',s.ticker)}</div>
+  <div class="f" style="margin-top:12px"><b>Hero ad card (optional)</b>
+  <div class="note">Leave empty to show your first "Hot Deals" product automatically. Fill all of Title and Link to show your own ad.</div>
+  ${inp('adTitle','Ad title',s.adTitle)}${inp('adText','Ad offer text',s.adText,'Up to 40% off')}${inp('adImage','Ad image URL',s.adImage)}${inp('adLink','Ad Amazon link',s.adLink)}${inp('adBtn','Ad button text',s.adBtn,'Grab this deal 🛒')}</div>
+  <div class="f" style="margin-top:12px"><b>Site</b>
+  ${inp('siteName','Site name',s.siteName)}
   ${inp('tag','Amazon Associates tag (e.g. kidsgift-21)',s.tag,'yourtag-21')}
   ${inp('blogUrl','Blog link',s.blogUrl)}
   <div class="note">When a tag is set, it is added to every amazon.in link automatically. Short links like amzn.to cannot take a tag, so create those from SiteStripe with your tag already in them.</div>
   <div><button class="b" onclick="saveS()">Save settings</button></div></div>`;
 }
-function saveS(){['siteName','introText','heroSub','btnText','tag','blogUrl'].forEach(k=>D.settings[k]=val(k));persist();alert('Settings saved as draft. Use the Publish tab to make them live.')}
+function saveS(){['heroTag','heroTitle','heroSub','btnText','ticker','adTitle','adText','adImage','adLink','adBtn','siteName','tag','blogUrl'].forEach(k=>D.settings[k]=val(k));persist();alert('Settings saved as draft. Use the Publish tab to make them live.')}
+/* Blog posts (backup list, used only if the blog feed cannot load) */
+function tabB(){
+  D.posts=D.posts||[];const p=EP>=0?D.posts[EP]:{};
+  return `<div class="note">The site loads your latest Blogger posts automatically. Posts added here are a backup, shown only if the blog feed cannot be loaded.</div>
+  <div class="f" style="margin-top:12px"><b>${EP>=0?'Edit post':'Add post'}</b>
+  ${inp('ptitle','Post title',p.title)}${inp('plink','Post link',p.link,'https://www.kidsgift.in/...')}${inp('pimage','Image URL (optional)',p.image)}${inp('ptag','Tag',p.tag,'Gift Guide')}
+  <div><button class="b" onclick="saveB()">Save post</button> ${EP>=0?'<button class="b g" onclick="EP=-1;draw()">Cancel</button>':''}</div><div class="er">${MSG}</div></div>
+  <h3>Posts (${D.posts.length})</h3>
+  ${D.posts.map((x,i)=>`<div class="row"><div class="t"><div><b>${esc(x.title)}</b></div><small>${esc(x.tag||'')}</small></div><button class="b s g" onclick="EP=${i};MSG='';draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delB(${i})">Delete</button></div>`).join('')||'<div class="note">No backup posts yet.</div>'}`;
+}
+function saveB(){
+  const o={title:val('ptitle'),link:val('plink'),image:val('pimage'),tag:val('ptag')};
+  if(!o.title||!/^https?:\/\//.test(o.link)){MSG='Title and link (starting with https://) are required.';draw();return}
+  if(EP>=0)D.posts[EP]=o;else D.posts.unshift(o);
+  EP=-1;MSG='';persist();draw();
+}
+function delB(i){if(confirm('Delete this post?')){D.posts.splice(i,1);EP=-1;persist();draw()}}
 /* Publish */
 function tabPub(){
   const c=cfg();

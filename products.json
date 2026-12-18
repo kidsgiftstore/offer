@@ -1,11 +1,18 @@
 {
  "settings": {
   "siteName": "KidsGift",
-  "introText": "WELCOME TO",
-  "heroSub": "Toys, gifts & the best Amazon deals for kids",
-  "btnText": "Explore Now",
+  "heroSub": "Hand-picked kids gifts and the best Amazon deals. Fresh drops every day.",
+  "btnText": "Shop Deals 🔥",
   "tag": "",
-  "blogUrl": "https://www.kidsgift.in"
+  "blogUrl": "https://www.kidsgift.in",
+  "heroTag": "🔥 TODAY'S DROP",
+  "heroTitle": "Gifts that *hit different* 🎁✨",
+  "ticker": "🔥 Fresh deals every day | 🎁 Return gifts for every budget | 🧸 Toys kids actually love | ⚡ Tap, check price, gift it",
+  "adTitle": "",
+  "adText": "",
+  "adImage": "",
+  "adLink": "",
+  "adBtn": ""
  },
  "categories": [
   {
@@ -447,5 +454,6 @@
    "featured": false,
    "active": true
   }
- ]
+ ],
+ "posts": []
 }
