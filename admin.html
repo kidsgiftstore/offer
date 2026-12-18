@@ -13,7 +13,7 @@ header{background:#1B1033;color:#fff;padding:16px;display:flex;justify-content:s
 header b{font-size:18px}#st{font-size:12px;color:#ffb98f}
 .tabs{display:flex;gap:6px;padding:12px 12px 0;overflow-x:auto}
 .tabs button{border:0;background:#f5f5f7;border-radius:99px;padding:9px 16px;font-weight:600;cursor:pointer;color:#111114;white-space:nowrap}
-.tabs button.on{background:#E6296F;color:#fff}
+.tabs button.on{background:#6a1fc9;color:#fff}
 main{padding:14px 12px}
 h3{margin:20px 0 10px}
 .f{display:grid;gap:10px;background:#f5f5f7;border-radius:16px;padding:14px}
@@ -22,12 +22,12 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #dcdce6;border-ra
 textarea{min-height:120px}
 input[type=checkbox]{width:auto}.ck{display:flex;align-items:center;gap:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.b{border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:#E6296F;color:#fff;cursor:pointer;font-size:15px}
+.b{border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:#6a1fc9;color:#fff;cursor:pointer;font-size:15px}
 .b.g{background:#e6e6ee;color:#111114}.b.r{background:#e5484d}.b.s{padding:7px 12px;font-size:13px}
 .row{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #e7e7ee;border-radius:14px;padding:10px;margin-bottom:8px}
 .row .t{flex:1;min-width:0}.row .t div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row small{color:#5c5c66}
-.note{background:#FFE3EE;border-radius:12px;padding:12px;font-size:13px}
+.note{background:#efe7fb;border-radius:12px;padding:12px;font-size:13px}
 .ok{color:#0f9d63;font-weight:700}.er{color:#d63b3b;font-weight:700}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2f80ed;outline-offset:2px}
 </style>
@@ -40,8 +40,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 <script>
 let D,LIVE,T='p',E=-1,EC=-1,MSG='',FS='';
-const TABS={p:'Products',c:'Categories',b:'Blog posts',s:'Settings',pub:'Publish'};
-let EP=-1;
+const TABS={p:'Products',c:'Categories',n:'Banners',b:'Blog posts',s:'Settings',pub:'Publish'};
+let EP=-1,EB=-1;
 const ICONS=['gift','cake','gamepad','book','baby','rupee','party','heart','user','star','bag','bulb'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
@@ -51,8 +51,8 @@ const cfg=()=>{try{return JSON.parse(localStorage.getItem('gh')||'{}')}catch(e){
 const G=id=>D.categories.find(c=>c.id===id)||{subs:[]};
 function persist(){try{localStorage.setItem('draft',JSON.stringify(D))}catch(e){}$('st').textContent='Unpublished changes'}
 function draw(){
-  $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="T='${k}';E=-1;EC=-1;EP=-1;MSG='';draw()">${v}</button>`).join('');
-  $('m').innerHTML={p:tabP,c:tabC,b:tabB,s:tabS,pub:tabPub}[T]();
+  $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="T='${k}';E=-1;EC=-1;EP=-1;EB=-1;MSG='';draw()">${v}</button>`).join('');
+  $('m').innerHTML={p:tabP,c:tabC,n:tabN,b:tabB,s:tabS,pub:tabPub}[T]();
 }
 /* Products */
 const subOpts=(cid,cur)=>'<option value="">(No sub-category)</option>'+(G(cid).subs||[]).map(s=>`<option ${cur===s?'selected':''}>${esc(s)}</option>`).join('');
@@ -115,20 +115,34 @@ function delC(i){
 /* Settings */
 function tabS(){
   const s=D.settings;
-  return `<div class="f"><b>Hero banner</b>
-  ${inp('heroTag','Small tag',s.heroTag)}${inp('heroTitle','Headline (wrap words in *stars* to highlight)',s.heroTitle)}${inp('heroSub','Sub-text',s.heroSub)}${inp('btnText','Main button text',s.btnText)}
-  ${inp('ticker','Top ticker (separate messages with |)',s.ticker)}</div>
-  <div class="f" style="margin-top:12px"><b>Hero ad card (optional)</b>
-  <div class="note">Leave empty to show your first "Hot Deals" product automatically. Fill all of Title and Link to show your own ad.</div>
-  ${inp('adTitle','Ad title',s.adTitle)}${inp('adText','Ad offer text',s.adText,'Up to 40% off')}${inp('adImage','Ad image URL',s.adImage)}${inp('adLink','Ad Amazon link',s.adLink)}${inp('adBtn','Ad button text',s.adBtn,'Grab this deal 🛒')}</div>
-  <div class="f" style="margin-top:12px"><b>Site</b>
-  ${inp('siteName','Site name',s.siteName)}
+  return `<div class="f"><b>Header &amp; hero</b>
+  ${inp('siteName','Site name',s.siteName,'KidsGift.in')}${inp('tagline','Tagline under logo',s.tagline)}${inp('topText','Top bar text (wrap words in *stars* to highlight)',s.topText)}
+  ${inp('introText','Hero small text',s.introText)}${inp('heroSub','Hero sub-text',s.heroSub)}${inp('btnText','Hero button text',s.btnText)}</div>
+  <div class="f" style="margin-top:12px"><b>Affiliate &amp; blog</b>
   ${inp('tag','Amazon Associates tag (e.g. kidsgift-21)',s.tag,'yourtag-21')}
   ${inp('blogUrl','Blog link',s.blogUrl)}
   <div class="note">When a tag is set, it is added to every amazon.in link automatically. Short links like amzn.to cannot take a tag, so create those from SiteStripe with your tag already in them.</div>
   <div><button class="b" onclick="saveS()">Save settings</button></div></div>`;
 }
-function saveS(){['heroTag','heroTitle','heroSub','btnText','ticker','adTitle','adText','adImage','adLink','adBtn','siteName','tag','blogUrl'].forEach(k=>D.settings[k]=val(k));persist();alert('Settings saved as draft. Use the Publish tab to make them live.')}
+function saveS(){['siteName','tagline','topText','introText','heroSub','btnText','tag','blogUrl'].forEach(k=>D.settings[k]=val(k));persist();alert('Settings saved as draft. Use the Publish tab to make them live.')}
+/* Banners (hero carousel) */
+function tabN(){
+  D.banners=D.banners||[];const p=EB>=0?D.banners[EB]:{};
+  return `<div class="note">The first slide is always your brand slide. If you add banners here they replace the default slides. Use an image (recommended size 800x600 or similar) or just a title.</div>
+  <div class="f" style="margin-top:12px"><b>${EB>=0?'Edit banner':'Add banner'}</b>
+  ${inp('bimage','Banner image URL (optional)',p.image)}${inp('btitle','Title (used when there is no image)',p.title)}${inp('btext','Small text',p.text)}${inp('blink','Link (Amazon or any page)',p.link,'https://www.amazon.in/...')}
+  <div><button class="b" onclick="saveN()">Save banner</button> ${EB>=0?'<button class="b g" onclick="EB=-1;draw()">Cancel</button>':''}</div><div class="er">${MSG}</div></div>
+  <h3>Banners (${D.banners.length})</h3>
+  ${D.banners.map((x,i)=>`<div class="row"><div class="t"><div><b>${esc(x.title||x.image||'Banner')}</b></div><small>${esc(x.link||'')}</small></div><button class="b s g" onclick="EB=${i};MSG='';draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delN(${i})">Delete</button></div>`).join('')||'<div class="note">No custom banners yet. Default slides are showing.</div>'}`;
+}
+function saveN(){
+  const o={image:val('bimage'),title:val('btitle'),text:val('btext'),link:val('blink')};
+  if(!o.image&&!o.title){MSG='Add an image URL or a title.';draw();return}
+  if(!/^https?:\/\//.test(o.link)){MSG='Link must start with https://';draw();return}
+  if(EB>=0)D.banners[EB]=o;else D.banners.push(o);
+  EB=-1;MSG='';persist();draw();
+}
+function delN(i){if(confirm('Delete this banner?')){D.banners.splice(i,1);EB=-1;persist();draw()}}
 /* Blog posts (backup list, used only if the blog feed cannot load) */
 function tabB(){
   D.posts=D.posts||[];const p=EP>=0?D.posts[EP]:{};
