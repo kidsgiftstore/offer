@@ -35,6 +35,7 @@ input[type=file]{padding:6px;background:#fff}
 .fq{display:grid;gap:6px;background:#fff;border:1px solid #e7e7ee;border-radius:12px;padding:10px;margin-bottom:8px}
 .pv{background:#fff;border:1px solid #e7e7ee;border-radius:14px;padding:16px;line-height:1.7}
 .pv h2{font-size:21px;margin:18px 0 6px}.pv h3{font-size:17px;margin:14px 0 4px}.pv a{color:#d6336c}
+.pv table{border-collapse:collapse;width:100%}.pv th,.pv td{border:1px solid #e7e7ee;padding:6px 9px;text-align:left}.pv th{background:#fff0f4}.pv .tw{overflow-x:auto}.pv h4{font-size:15px;margin:12px 0 4px}.pv hr{border:0;border-top:1px solid #e7e7ee;margin:16px 0}.pv code{background:#f5f5f7;padding:1px 5px;border-radius:5px}.pv pre{background:#f5f5f7;padding:10px;border-radius:8px;overflow:auto}.pv ul,.pv ol{padding-left:22px}
 .pv blockquote{margin:10px 0;padding:8px 12px;border-left:4px solid #e8590c;background:#fff4ec}
 .pv img{max-width:100%;border-radius:10px}.pbx{background:#fff0f4;border:1px dashed #d6336c;border-radius:10px;padding:10px;margin:10px 0;font-weight:600}
 .pv details{border:1px solid #e7e7ee;border-radius:10px;padding:8px 12px;margin:6px 0}
@@ -160,21 +161,168 @@ function saveN(){
 }
 function delN(i){if(confirm('Delete this banner?')){D.banners.splice(i,1);EB=-1;persist();draw()}}
 /* ---------- Blog ---------- */
-function md(s){
+function md(s,O){
+  O=O||{};
   const E=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const inl=x=>E(x).replace(/!\[([^\]]*)\]\(([^)\s"]+)\)/g,'<img src="$2" alt="$1">').replace(/\[([^\]]+)\]\(([^)\s"]+)\)/g,'<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>');
-  const L=s.replace(/\r/g,'').split('\n'),out=[];let i=0;const stop=/^(#{2,3}\s|[-*]\s|\d+\.\s|>|\{\{product)/;
+  const A=(u,t)=>O.a?O.a(u,t):`<a href="${u}">${t}</a>`;
+  const inl=x=>{
+    const cd=[];
+    x=x.replace(/`([^`]+)`/g,(m,c)=>{cd.push(c);return '\u0001'+(cd.length-1)+'\u0001'});
+    x=E(x)
+     .replace(/!\[([^\]]*)\]\(([^)\s"]+)\)/g,'<img src="$2" alt="$1" loading="lazy">')
+     .replace(/\[([^\]]+)\]\(([^)\s"]+)(?:\s+"[^"]*")?\)/g,(m,t,u)=>A(u,t))
+     .replace(/\*\*\*(.+?)\*\*\*/g,'<strong><em>$1</em></strong>')
+     .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+     .replace(/__(.+?)__/g,'<strong>$1</strong>')
+     .replace(/(^|[^\w*])\*(?!\s)([^*\n]+?)\*(?!\w)/g,'$1<em>$2</em>')
+     .replace(/~~(.+?)~~/g,'<del>$1</del>')
+     .replace(/(^|[\s(])(https?:\/\/[^\s<)]*[^\s<).,;:!?])/g,(m,p,u)=>p+A(u,u))
+     .replace(/\u0002/g,'<br>');
+    return x.replace(/\u0001(\d+)\u0001/g,(m,i)=>'<code>'+E(cd[i])+'</code>');
+  };
+  const L=s.replace(/\r/g,'').replace(/\t/g,'    ').split('\n'),out=[];let i=0;
+  const LI=/^(\s*)([-*+]|\d+[.)])\s+(.*)$/,HR=/^\s*([-*_])(\s*\1){2,}\s*$/,H=/^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/,SEP=/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+  const isTbl=k=>k+1<L.length&&L[k].includes('|')&&L[k+1].includes('|')&&SEP.test(L[k+1]);
+  const blk=k=>H.test(L[k])||/^```/.test(L[k])||HR.test(L[k])||LI.test(L[k])||/^\s*>/.test(L[k])||/^\{\{product:/.test(L[k])||isTbl(k);
+  const cells=r=>r.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,'|'));
+  function list(){
+    const m0=L[i].match(LI),base=m0[1].length,ord=/\d/.test(m0[2]),st=parseInt(m0[2],10),items=[];
+    while(i<L.length){
+      const m=L[i].match(LI);
+      if(!m){
+        if(!L[i].trim()){let j=i+1;while(j<L.length&&!L[j].trim())j++;if(j<L.length&&LI.test(L[j])&&L[j].match(LI)[1].length>=base){i=j;continue}break}
+        if(/^\s+\S/.test(L[i])&&items.length){items[items.length-1].t+=' '+L[i].trim();i++;continue}
+        break;
+      }
+      const ind=m[1].length;
+      if(ind<base)break;
+      if(ind===base&&/\d/.test(m[2])!==ord)break;
+      if(ind>base&&items.length){const sub=list();items[items.length-1].sub=(items[items.length-1].sub||'')+sub;continue}
+      items.push({t:m[3]});i++;
+    }
+    const tag=ord?'ol':'ul';
+    return `<${tag}${ord&&st>1?` start="${st}"`:''}>${items.map(it=>`<li>${inl(it.t)}${it.sub||''}</li>`).join('')}</${tag}>`;
+  }
   while(i<L.length){
     const l=L[i];let m;
     if(!l.trim()){i++;continue}
-    if(m=l.match(/^(#{2,3})\s+(.*)/)){out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`);i++}
-    else if(m=l.match(/^\{\{product:([\w-]+)\}\}\s*$/)){const p=(D.products||[]).find(x=>x.id===m[1]);out.push(`<div class="pbx">Product card: ${E(p?p.title:'(not found)')}</div>`);i++}
-    else if(/^[-*]\s+/.test(l)){const t=[];while(i<L.length&&/^[-*]\s+/.test(L[i]))t.push('<li>'+inl(L[i++].replace(/^[-*]\s+/,''))+'</li>');out.push('<ul>'+t.join('')+'</ul>')}
-    else if(/^\d+\.\s+/.test(l)){const t=[];while(i<L.length&&/^\d+\.\s+/.test(L[i]))t.push('<li>'+inl(L[i++].replace(/^\d+\.\s+/,''))+'</li>');out.push('<ol>'+t.join('')+'</ol>')}
-    else if(/^>/.test(l)){const t=[];while(i<L.length&&/^>/.test(L[i]))t.push(L[i++].replace(/^>\s?/,''));out.push('<blockquote>'+inl(t.join(' '))+'</blockquote>')}
-    else{const t=[L[i++]];while(i<L.length&&L[i].trim()&&!stop.test(L[i]))t.push(L[i++]);out.push('<p>'+inl(t.join(' '))+'</p>')}
+    if(/^```/.test(l)){const c=[];i++;while(i<L.length&&!/^```/.test(L[i]))c.push(L[i++]);i++;out.push('<pre><code>'+E(c.join('\n'))+'</code></pre>');continue}
+    if(m=l.match(H)){const n=Math.max(2,m[1].length);out.push(`<h${n}>${inl(m[2])}</h${n}>`);i++;continue}
+    if(HR.test(l)){out.push('<hr>');i++;continue}
+    if(isTbl(i)){
+      const hd=cells(L[i]),al=cells(L[i+1]).map(c=>/^:-+:$/.test(c)?'center':/-:$/.test(c)?'right':'');i+=2;
+      const rows=[];while(i<L.length&&L[i].trim()&&L[i].includes('|'))rows.push(cells(L[i++]));
+      const td=(t,c,k)=>`<${t}${al[k]?` style="text-align:${al[k]}"`:''}>${inl(c||'')}</${t}>`;
+      out.push(`<div class="tw"><table><thead><tr>${hd.map((c,k)=>td('th',c,k)).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+hd.map((_,k)=>td('td',r[k],k)).join('')+'</tr>').join('')}</tbody></table></div>`);
+      continue;
+    }
+    if(m=l.match(/^\{\{product:([\w-]+)\}\}\s*$/)){out.push(O.p?O.p(m[1]):'');i++;continue}
+    if(/^\s*>/.test(l)){const t=[];while(i<L.length&&/^\s*>/.test(L[i]))t.push(L[i++].replace(/^\s*>\s?/,''));out.push('<blockquote>'+md(t.join('\n'),O)+'</blockquote>');continue}
+    if(LI.test(l)){out.push(list());continue}
+    const t=[L[i++]];while(i<L.length&&L[i].trim()&&!blk(i))t.push(L[i++]);
+    out.push('<p>'+inl(t.map(x=>x.replace(/\s{2,}$/,'\u0002').trim()).join(' '))+'</p>');
   }
   return out.join('');
+}
+function faqFromBody(b){
+  const L=b.replace(/\r/g,'').split('\n');let s=-1,lv=0;
+  for(let i=0;i<L.length;i++){const m=L[i].match(/^(#{2,4})\s+(.*)/);if(m&&/faq|frequently asked/i.test(m[2])){s=i;lv=m[1].length;break}}
+  if(s<0)return[];
+  const out=[];let q=null;
+  const st=x=>x.replace(/\*\*|__|`/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*(.+?)\*/g,'$1').replace(/^\s*[-*]\s+/,'').trim();
+  for(let i=s+1;i<L.length;i++){
+    const l=L[i],h=l.match(/^(#{2,6})\s+(.*)/);
+    if(h){if(h[1].length<=lv)break;if(q)out.push(q);q={q:st(h[2]).replace(/^(Q\d*[.:)]\s*|\d+[.)]\s*)/i,''),a:''};continue}
+    let m=l.match(/^\s*(?:\d+[.)]\s*)?\*\*(.+?\?)\*\*\s*(.*)$/);
+    if(m){if(q)out.push(q);q={q:st(m[1]),a:st(m[2])};continue}
+    m=l.match(/^\s*Q\d*[.:)]\s*(.+)$/i);if(m){if(q)out.push(q);q={q:st(m[1]),a:''};continue}
+    m=l.match(/^\s*A\d*[.:)]\s*(.*)$/i);if(m&&q){q.a=(q.a+' '+st(m[1])).trim();continue}
+    if(q&&l.trim())q.a=(q.a+' '+st(l)).trim();
+  }
+  if(q)out.push(q);
+  return out.filter(x=>x.q&&x.a).slice(0,10);
+}
+function h2m(html){
+  const d=new DOMParser().parseFromString(html,'text/html');
+  d.querySelectorAll('script,style,svg,button,meta,link,title').forEach(e=>e.remove());
+  const wrap=(s,m)=>{if(!s.trim())return s;const a=s.match(/^\s*/)[0],b=s.match(/\s*$/)[0];return a+m+s.trim()+m+b};
+  const tx=n=>n.nodeType===3?n.nodeValue.replace(/\s+/g,' '):n.nodeType===1?el(n):'';
+  const kids=n=>[...n.childNodes].map(tx).join('');
+  const lst=(n,ind)=>{
+    const ord=n.tagName==='OL';let k=0;
+    return [...n.children].filter(c=>c.tagName==='LI').map(c=>{
+      k++;let own='',sub='';
+      [...c.childNodes].forEach(ch=>{if(ch.nodeType===1&&/^(UL|OL)$/.test(ch.tagName))sub+=lst(ch,ind+1);else own+=tx(ch)});
+      return '    '.repeat(ind)+(ord?k+'. ':'- ')+own.replace(/\n+/g,' ').trim()+'\n'+sub;
+    }).join('');
+  };
+  const el=n=>{
+    const t=n.tagName;
+    if(/^H[1-6]$/.test(t))return '\n\n'+'#'.repeat(+t[1])+' '+kids(n).replace(/\n+/g,' ').trim()+'\n\n';
+    if(t==='P')return '\n\n'+kids(n).trim()+'\n\n';
+    if(t==='BR')return '\n';
+    if(t==='STRONG'||t==='B')return wrap(kids(n),'**');
+    if(t==='EM'||t==='I')return wrap(kids(n),'*');
+    if(t==='DEL'||t==='S')return wrap(kids(n),'~~');
+    if(t==='A'){const h=n.getAttribute('href'),k=kids(n);return h&&k.trim()?`[${k.trim()}](${h})`:k}
+    if(t==='IMG'){const s=n.getAttribute('src');return s?`![${n.getAttribute('alt')||''}](${s})`:''}
+    if(t==='PRE')return '\n\n```\n'+n.textContent.replace(/\n+$/,'')+'\n```\n\n';
+    if(t==='CODE')return '`'+n.textContent+'`';
+    if(t==='UL'||t==='OL')return '\n\n'+lst(n,0)+'\n';
+    if(t==='BLOCKQUOTE')return '\n\n'+kids(n).trim().split('\n').map(l=>'> '+l).join('\n')+'\n\n';
+    if(t==='HR')return '\n\n---\n\n';
+    if(t==='TABLE'){
+      const rows=[...n.querySelectorAll('tr')].map(r=>[...r.children].map(c=>kids(c).trim().replace(/\|/g,'\\|').replace(/\n+/g,' ')));
+      if(!rows.length)return '';
+      const w=Math.max(...rows.map(r=>r.length)),f=r=>'| '+Array.from({length:w},(_,i)=>r[i]||'').join(' | ')+' |';
+      return '\n\n'+f(rows[0])+'\n'+f(Array(w).fill('---'))+'\n'+rows.slice(1).map(f).join('\n')+'\n\n';
+    }
+    if(t==='DIV'||t==='SECTION'||t==='ARTICLE'||t==='LI')return '\n'+kids(n)+'\n';
+    const k=kids(n),fw=parseInt(n.style&&n.style.fontWeight,10)||(n.style&&n.style.fontWeight==='bold'?700:0),it=n.style&&n.style.fontStyle==='italic';
+    if(t==='SPAN'&&k.trim()){let r=k;if(fw>=600)r=wrap(r,'**');if(it)r=wrap(r,'*');return r}
+    return k;
+  };
+  return kids(d.body).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
+}
+
+const pph=id=>{const p=D.products.find(x=>x.id===id);return '<div class="pbx">Product card: '+esc(p?p.title:'(not found)')+'</div>'};
+const mdA=s=>md(s,{p:pph});
+const ilOpts=()=>[['Home','./'],['Deals','./#deals'],['All blog posts','?blog']].concat(BL.posts.filter((x,k)=>k!==EP&&x.slug).map(x=>[x.title,'?p='+x.slug])).map(([t,u])=>`<option value="${esc(JSON.stringify([t,u]))}">${esc(t)}</option>`).join('');
+function autoImport(){
+  const t=$('f_body');if(!t)return[];let v=t.value;const notes=[];
+  v=v.replace(/^[ \t]*[*_#]*[ \t]*meta description[*_]*[ \t]*[:\-–][ \t]*[*_]*(.+?)[*_]*[ \t]*$/im,(m0,d)=>{if(!val('bdesc')){$('f_bdesc').value=d.trim();notes.push('Meta description filled.')}return''});
+  v=v.replace(/^[ \t]*[*_#]*[ \t]*(?:url )?slug[*_]*[ \t]*[:\-–][ \t]*[*_`\/]*(.+?)[*_`]*[ \t]*$/im,(m0,d)=>{if(!val('bslug')){$('f_bslug').value=slug(d);notes.push('URL slug filled.')}return''});
+  const L=v.split('\n');
+  for(let k=0;k<Math.min(L.length,15);k++){
+    const m=L[k].match(/^#\s+(.+?)\s*$/);
+    if(m){if(!val('btitle')){$('f_btitle').value=m[1].replace(/[*_`]/g,'').trim();notes.push('H1 moved to the Title field.')}else notes.push('H1 line removed from body (the Title is the page H1).');L.splice(k,1);break}
+  }
+  v=L.join('\n').replace(/^\s+/,'');
+  if(v!==t.value)t.value=v;
+  return notes;
+}
+document.addEventListener('paste',e=>{
+  const t=e.target;if(!t||t.id!=='f_body')return;
+  const cd=e.clipboardData,html=cd?cd.getData('text/html'):'',txt=cd?cd.getData('text/plain'):'';
+  const note=n=>{const x=$('pnote');if(x)x.textContent=n.join(' ')};
+  if(html&&/<(h[1-6]|ul|ol|table|strong|b|blockquote|li)[\s>]/i.test(html)&&!/^#{1,6}\s/m.test(txt)){
+    e.preventDefault();
+    const m=h2m(html),a=t.selectionStart,b=t.selectionEnd;
+    t.value=t.value.slice(0,a)+m+t.value.slice(b);t.selectionStart=t.selectionEnd=a+m.length;
+    setTimeout(()=>note(['Pasted with formatting kept (headings, lists, tables).'].concat(autoImport())),0);
+  }else setTimeout(()=>note(autoImport()),0);
+});
+function seoCheck(){
+  const t=val('btitle'),dsc=val('bdesc'),b=$('f_body').value;
+  const cnt=re=>(b.match(re)||[]).length;
+  const words=b.replace(/[#>*_`|\-]/g,' ').split(/\s+/).filter(Boolean).length;
+  const links=[...b.matchAll(/\[[^\]]+\]\(([^)\s]+)\)/g)].map(m=>m[1]);
+  const aff=links.filter(u=>/amazon\.|amzn\.|flipkart\.|fkrt\.|meesho\.|myntra\./i.test(u)).length+cnt(/\{\{product:/g);
+  const internal=links.filter(u=>!/^https?:/i.test(u)||/kidsgift\.in/i.test(u)).length;
+  const long=b.split(/\n\s*\n/).filter(p=>!/^\s*(#|[-*>|]|\d+[.)]|```|\{\{)/.test(p)&&p.split(/\s+/).length>140).length;
+  const faqN=FQ.filter(x=>x.q.trim()&&x.a.trim()).length||faqFromBody(b).length;
+  const row=(ok,x)=>`<div>${ok?'✅':'⚠️'} ${x}</div>`;
+  return row(t.length>=30&&t.length<=65,`Title (H1): ${t.length} characters (best 30-65)`)+row(dsc.length>=100&&dsc.length<=160,`Meta description: ${dsc.length} characters (best 100-160)`)+row(words>=800,`Words: ${words} (800+ is good)`)+row(cnt(/^##\s/gm)>=3,`H2: ${cnt(/^##\s/gm)}, H3: ${cnt(/^###\s/gm)}, H4: ${cnt(/^####\s/gm)}`)+row(internal>=6,`Internal links: ${internal} (aim for 6-7)`)+row(aff>=1,`Affiliate links / product cards: ${aff}`)+row(faqN>=3,`FAQ items: ${faqN}`)+row(!long,long?`${long} very long paragraph(s) over 140 words`:'Paragraph length looks fine');
 }
 const fqH=()=>FQ.map((f,i)=>`<div class="fq"><input id="fq_q${i}" value="${esc(f.q)}" placeholder="Question"><textarea id="fq_a${i}" placeholder="Answer" style="min-height:60px">${esc(f.a)}</textarea><div><button class="b s r" onclick="delFq(${i})">Remove</button></div></div>`).join('');
 const syncFq=()=>{FQ=FQ.map((f,i)=>({q:$('fq_q'+i).value,a:$('fq_a'+i).value}))};
@@ -183,14 +331,15 @@ function delFq(i){syncFq();FQ.splice(i,1);$('fqs').innerHTML=fqH()}
 function editB(i){EP=i;FQ=JSON.parse(JSON.stringify(BL.posts[i].faq||[]));draw();scrollTo(0,0)}
 function tabB(){
   const p=EP>=0?BL.posts[EP]:{live:true};
-  return `<div class="note"><b>How to write a post:</b> The title becomes the page <b>H1</b>. In the body use the toolbar for <b>H2/H3</b>, links, bullet lists and more. Add FAQs at the bottom (they show as an accordion and as FAQ schema for Google). "Insert product card" puts a Buy on Amazon card inside the post.</div>
+  return `<div class="note"><b>Paste your Claude article directly.</b> Headings (H2, H3, H4), bullets, numbered lists, tables, bold, links and FAQ keep the same structure. The first <b># heading</b> moves to the Title (H1), and "Meta description:" and "Slug:" lines fill their boxes. If the FAQ is in the article, Google FAQ schema is created automatically. Use Preview to see the final post and an SEO check.</div>
   <div class="f" style="margin-top:12px"><b>${EP>=0?'Edit post':'New post'}</b>
   ${inp('btitle','Title (H1)',p.title)}
   <div class="two">${inp('bslug','URL slug (auto if empty)',p.slug,'best-return-gifts')}${inp('btag','Category tag',p.tag,'Gift Guide')}</div>
   ${inp('bimg','Cover image (URL, or upload below)',p.image)}${up('bimg')}
   ${inp('bdesc','Short description (about 150 characters, used for Google)',p.desc)}
   <div class="tbx"><button onclick="ins('h2')">H2</button><button onclick="ins('h3')">H3</button><button onclick="ins('b')"><b>B</b></button><button onclick="ins('i')"><i>I</i></button><button onclick="ins('a')">Link</button><button onclick="ins('ul')">• Bullets</button><button onclick="ins('ol')">1. Numbered</button><button onclick="ins('q')">Quote</button><button onclick="ins('img')">Image</button></div>
-  <textarea id="f_body" style="min-height:300px" placeholder="Write your post here...">${esc(p.body)}</textarea>
+  <textarea id="f_body" style="min-height:340px" placeholder="Paste your full article here (from Claude: use its Copy button, or select and copy the text).">${esc(p.body)}</textarea><div id="pnote" class="ok" style="font-size:12.5px"></div>
+  <div class="two"><select id="f_il">${ilOpts()}</select><button class="b g s" onclick="ins('il')">Insert internal link</button></div>
   <div class="two"><select id="f_pp">${D.products.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select><button class="b g s" onclick="ins('p')">Insert product card</button></div>
   <b>FAQ</b><div id="fqs">${fqH()}</div><div><button class="b g s" onclick="addFq()">+ Add question</button></div>
   <label class="ck"><input type="checkbox" id="f_blive" ${p.live!==false?'checked':''}> Live (visible on site)</label>
@@ -211,16 +360,17 @@ function ins(k){
   else if(k==='ol')r='\n'+(s?Lp(i=>(i+1)+'. '):'1. Step one\n2. Step two\n3. Step three')+'\n';
   else if(k==='q')r='\n> '+(s||'Tip or quote')+'\n';
   else if(k==='img'){const u=prompt('Image URL (or images/photo.jpg)');if(!u)return;r='\n!['+(s||'Image description')+']('+u+')\n'}
+  else if(k==='il'){const v=$('f_il').value;if(!v)return;const [tt,uu]=JSON.parse(v);r='['+(s||tt)+']('+uu+')'}
   else if(k==='p'){const id=$('f_pp').value;if(!id)return;r='\n{{product:'+id+'}}\n'}
   t.value=t.value.slice(0,a)+r+t.value.slice(b);t.focus();t.selectionStart=t.selectionEnd=a+r.length;
 }
 function prevB(){
-  syncFq();
+  syncFq();autoImport();
   const f=FQ.filter(x=>x.q.trim()&&x.a.trim());
-  $('bprev').innerHTML='<h3>Preview</h3><div class="pv"><h1 style="font-size:26px;margin:0 0 8px">'+esc(val('btitle'))+'</h1>'+md($('f_body').value)+(f.length?'<h2>Frequently Asked Questions</h2>'+f.map(x=>`<details><summary><b>${esc(x.q)}</b></summary><p>${esc(x.a)}</p></details>`).join(''):'')+'</div>';
+  $('bprev').innerHTML='<h3>Preview</h3><div class="note" style="margin-bottom:10px;line-height:1.8"><b>SEO check</b>'+seoCheck()+'</div><div class="pv"><h1 style="font-size:26px;margin:0 0 8px">'+esc(val('btitle'))+'</h1>'+mdA($('f_body').value)+(f.length?'<h2>Frequently Asked Questions</h2>'+f.map(x=>`<details><summary><b>${esc(x.q)}</b></summary><p>${esc(x.a)}</p></details>`).join(''):'')+'</div>';
 }
 function saveB(){
-  syncFq();
+  syncFq();autoImport();
   const title=val('btitle'),body=$('f_body').value.trim();
   if(!title||!body){err('Title and body are required.');return}
   let sl=slug(val('bslug')||title)||'post-'+Date.now();
