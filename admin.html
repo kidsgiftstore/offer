@@ -50,6 +50,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <script>
 let D,BL,LIVE,LIVEB,T='p',E=-1,EC=-1,EB=-1,EP=-1,FS='',FQ=[];
 const TABS={p:'Products',c:'Categories',n:'Banners',b:'Blog',s:'Settings',pub:'Publish'};
+const PLATS=['Amazon','Flipkart','Meesho','Myntra'];
 const ICONS=['gift','cake','gamepad','book','baby','rupee','party','heart','user','star','bag','bulb'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
@@ -70,7 +71,7 @@ const up=(t,l)=>`<div><input type="file" accept="image/*" onchange="upImg(this,'
 const subOpts=(cid,cur)=>'<option value="">(No sub-category)</option>'+(G(cid).subs||[]).map(s=>`<option ${cur===s?'selected':''}>${esc(s)}</option>`).join('');
 function plistH(){
   const fq=FS.toLowerCase();
-  return D.products.map((x,i)=>[x,i]).filter(([x])=>!fq||(x.title+' '+x.sub).toLowerCase().includes(fq)).map(([p,i])=>`<div class="row"><div class="t"><div><b>${esc(p.title)}</b></div><small>${esc(G(p.category).name||'')}${p.sub?' › '+esc(p.sub):''} · ${p.price?'₹'+esc(p.price):'no price'} · ${p.active===false?'Hidden':'Live'}</small></div><button class="b s g" onclick="E=${i};draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delP(${i})">Delete</button></div>`).join('')||'<div class="note">No products found.</div>';
+  return D.products.map((x,i)=>[x,i]).filter(([x])=>!fq||(x.title+' '+x.sub).toLowerCase().includes(fq)).map(([p,i])=>`<div class="row"><div class="t"><div><b>${esc(p.title)}</b></div><small>${esc(G(p.category).name||'')}${p.sub?' › '+esc(p.sub):''} · ${esc(p.platform||'Amazon')} · ${p.price?'₹'+esc(p.price):'no price'} · ${p.active===false?'Hidden':'Live'}</small></div><button class="b s g" onclick="E=${i};draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delP(${i})">Delete</button></div>`).join('')||'<div class="note">No products found.</div>';
 }
 function tabP(){
   const p=E>=0?D.products[E]:{active:true,category:(D.categories[0]||{}).id};
@@ -78,7 +79,10 @@ function tabP(){
   ${inp('title','Product name',p.title)}
   <div class="two"><label>Category<select id="f_category" onchange="$('f_sub').innerHTML=subOpts(this.value,'')">${D.categories.map(c=>`<option value="${esc(c.id)}" ${p.category===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
   <label>Sub-category<select id="f_sub">${subOpts(p.category,p.sub)}</select></label></div>
-  ${inp('link','Amazon affiliate link',p.link,'https://www.amazon.in/dp/...')}
+  <div class="two"><label>Affiliate platform<select id="f_platform" onchange="$('cw').style.display=this.value==='Custom'?'block':'none'">${PLATS.concat('Custom').map(x=>`<option ${((p.platform&&!PLATS.includes(p.platform))?'Custom':(p.platform||'Amazon'))===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <div id="cw" style="display:${p.platform&&!PLATS.includes(p.platform)?'block':'none'}">${inp('pcustom','Custom platform name',p.platform&&!PLATS.includes(p.platform)?p.platform:'','e.g. Ajio')}</div></div>
+  ${inp('link','Affiliate link (paste the final link from your affiliate program)',p.link,'https://...')}
+  <div class="note" style="font-size:12px">The "Buy on ..." button on the site shows the platform you pick here.</div>
   ${inp('image','Product image (paste URL, or upload below)',p.image,'https://... or images/toy.jpg')}
   ${up('image','Upload needs the GitHub repo and token saved in the Publish tab.')}
   <div class="two">${inp('price','Offer price ₹',p.price,'499')}${inp('mrp','MRP ₹ (shows the discount)',p.mrp,'999')}</div>
@@ -93,8 +97,8 @@ function tabP(){
   <div id="pl">${plistH()}</div>`;
 }
 function saveP(){
-  const o={title:val('title'),category:val('category'),sub:val('sub'),link:val('link'),image:val('image'),price:val('price'),mrp:val('mrp'),deal:val('deal'),badge:val('badge'),featured:$('f_featured').checked,active:$('f_active').checked};
-  if(!o.title||!/^https?:\/\//.test(o.link)){err('Name and Amazon link (starting with https://) are required.');return}
+  const o={title:val('title'),category:val('category'),sub:val('sub'),platform:(val('platform')==='Custom'?(val('pcustom')||'Store'):val('platform')),link:val('link'),image:val('image'),price:val('price'),mrp:val('mrp'),deal:val('deal'),badge:val('badge'),featured:$('f_featured').checked,active:$('f_active').checked};
+  if(!o.title||!/^https?:\/\//.test(o.link)){err('Name and affiliate link (starting with https://) are required.');return}
   if(o.price&&o.mrp&&+o.mrp<=+o.price)o.mrp='';
   if(E>=0){o.id=D.products[E].id;D.products[E]=o}else{o.id='p'+Date.now();D.products.unshift(o)}
   E=-1;persist();draw();
@@ -227,7 +231,7 @@ function tabS(){
   <div class="f" style="margin-top:12px"><b>Affiliate &amp; blog</b>
   ${inp('tag','Amazon Associates tag (e.g. kidsgift-21)',s.tag,'yourtag-21')}
   ${inp('blogUrl','Old blog link (Blogspot)',s.blogUrl)}
-  <div class="note">When a tag is set, it is added to every amazon.in link automatically (products, banners and blog posts). Short links like amzn.to cannot take a tag, so create those from SiteStripe with your tag already in them.</div>
+  <div class="note">When a tag is set, it is added to every amazon.in link automatically (products, banners and blog posts). Links of Flipkart, Meesho, Myntra and other platforms are used exactly as you paste them, so paste your final affiliate link. Short links like amzn.to cannot take a tag, so create those from SiteStripe with your tag already in them.</div>
   <div class="er" id="err"></div><div><button class="b" onclick="saveS()">Save settings</button></div></div>`;
 }
 function saveS(){['siteName','tagline','topText','introText','heroSub','btnText','tag','blogUrl'].forEach(k=>D.settings[k]=val(k));persist();$('err').className='ok';err('Saved as draft. Use the Publish tab to make it live.')}
