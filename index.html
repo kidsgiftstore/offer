@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--p:#6a1fc9;--o:#e8590c;--ink:#111114;--mut:#5c5c66;--bd:#e7e7ee;--t:#f5f5f7}
+:root{--p:#d6336c;--o:#e8590c;--ink:#111114;--mut:#5c5c66;--bd:#e7e7ee;--t:#f5f5f7}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{margin:0;font:400 14px/1.4 Inter,system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
@@ -63,9 +63,9 @@ h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .rf i svg{width:13px;height:13px}
 .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 4px}
 .ic{background:none;border:0;padding:0;text-align:center;color:var(--ink);font-size:12px;font-weight:500;line-height:1.25}
-.ci{position:relative;display:grid;place-items:center;width:52px;height:52px;margin:0 auto 7px;border-radius:50%;background:var(--p);color:#fff}
+.ci{position:relative;display:grid;place-items:center;width:52px;height:52px;margin:0 auto 7px;border-radius:50%;background:#fff;border:2px solid #111;color:var(--ic,var(--o))}
 .ci svg{width:24px;height:24px}
-.ic.on .ci{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--p)}
+.ic.on .ci{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--o)}
 .ci em{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--o);color:#fff;font:600 9.5px/1 Inter,sans-serif;padding:3px 6px;border-radius:5px 5px 5px 2px;font-style:normal}
 .ci u{position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:#1aa456;border:2px solid #fff}
 /* strip */
@@ -73,15 +73,15 @@ h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .strip .wrap{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
 .strip .wrap::-webkit-scrollbar{display:none}
 .sc{flex:0 0 min(70vw,280px);display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:0 12px 0 0;overflow:hidden;font-weight:600;font-size:13px}
-.st{flex:0 0 54px;height:46px;background:#efe7fb;display:grid;place-items:center;color:var(--p)}
+.st{flex:0 0 54px;height:46px;background:#fde8ef;display:grid;place-items:center;color:var(--p)}
 .st svg{width:24px;height:24px}
-.st img{width:100%;height:100%;object-fit:cover}
+.st img{width:100%;height:100%;object-fit:contain;background:#fff}
 .sc b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* products */
 .pg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .pc{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:6px;display:flex;flex-direction:column}
 .pi{position:relative;aspect-ratio:1;background:var(--t);border-radius:10px;display:grid;place-items:center;color:var(--p);overflow:hidden}
-.pi>svg{width:38%;height:38%;opacity:.8}
+.pi img.ph{object-fit:contain;padding:22%;opacity:.45;background:var(--t)}.cp{font-size:12.5px;color:var(--mut);font-weight:600}
 .pi img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 .tg{position:absolute;top:6px;left:6px;background:var(--o);color:#fff;font:600 10px/1 Inter,sans-serif;padding:3px 7px;border-radius:5px 5px 5px 2px;z-index:1}
 .pb{padding:8px 3px 3px;display:flex;flex-direction:column;gap:4px;flex:1}
@@ -100,7 +100,7 @@ h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 /* blog */
 .bg{display:grid;gap:12px}
 .bp{display:flex;flex-direction:column;background:#fff;border:1px solid var(--bd);border-radius:16px;overflow:hidden}
-.bth{position:relative;aspect-ratio:16/9;background:#efe7fb;display:grid;place-items:center;color:var(--p);overflow:hidden}
+.bth{position:relative;aspect-ratio:16/9;background:#fde8ef;display:grid;place-items:center;color:var(--p);overflow:hidden}
 .bth>svg{width:34px;height:34px}
 .bth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bpb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
@@ -121,7 +121,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #2f80
 .nb button svg{width:23px;height:23px}
 .nb button.on{color:var(--ink);font-weight:700}
 .nb button.on svg{fill:currentColor;fill-opacity:.9}
-.nb .cn2{flex:none;width:58px;height:58px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;padding:0;margin:0 4px}
+.nb .cn2{flex:none;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#e8590c,#d6336c);color:#fff;display:grid;place-items:center;padding:0;margin:0 4px}
 .nb .cn2 svg{width:27px;height:27px;fill:none!important}
 @media(min-width:600px){.pg{grid-template-columns:repeat(3,1fr)}.bg{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:760px){.cg{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
@@ -159,7 +159,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #2f80
  .ni:hover>.mm,.ni:focus-within>.mm{display:block}
  .am{columns:4}
  .ms{display:flex;align-items:center;gap:9px;break-inside:avoid;width:100%;text-align:left;background:none;border:0;padding:8px 8px;font-size:14px;color:#222;border-radius:8px}
- .ms:hover{background:#f4eefc;color:var(--p)}
+ .ms:hover{background:#fff0f4;color:var(--p)}
  .ms.all{font-weight:700;color:var(--o)}
  .ms svg{width:18px;height:18px;color:var(--p);flex:none}
  .cr{padding:24px 0 6px}
@@ -252,18 +252,19 @@ const off=p=>(+p.mrp>+p.price&&+p.price>0)?Math.round((1-p.price/p.mrp)*100):0;
 const G=id=>D.categories.find(c=>c.id===id)||{};
 function link(u){try{const x=new URL(u),t=D.settings.tag;if(t&&/(^|\.)amazon\./.test(x.hostname)&&!x.searchParams.has('tag'))x.searchParams.set('tag',t);return x.href}catch(e){return u}}
 function pcard(p){
-  const o=off(p),img=p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
-  return `<article class="pc"><div class="pi">${svg(G(p.category).icon,1)}${img}${p.badge?`<span class="tg">${esc(p.badge)}</span>`:''}</div>
-  <div class="pb"><h3>${esc(p.title)}</h3>${p.price?`<div class="pr"><b>₹${esc(p.price)}</b>${o?`<s>₹${esc(p.mrp)}</s><em>${o}% off</em>`:''}</div>`:''}${p.deal?`<div class="dl">${esc(p.deal)}</div>`:''}
+  const o=off(p),img=p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png';this.className='ph'">`:'<img class="ph" src="logo.png" alt="">';
+  return `<article class="pc"><div class="pi">${img}${p.badge?`<span class="tg">${esc(p.badge)}</span>`:''}</div>
+  <div class="pb"><h3>${esc(p.title)}</h3><div class="pr">${p.price?`<b>₹${esc(p.price)}</b>${o?`<s>₹${esc(p.mrp)}</s><em>${o}% off</em>`:''}`:'<span class="cp">Check price on Amazon</span>'}</div>${p.deal?`<div class="dl">${esc(p.deal)}</div>`:''}
   <a class="bb" href="${esc(link(p.link))}" target="_blank" rel="sponsored nofollow noopener">Buy on Amazon</a></div></article>`;
 }
 const plist=a=>a.length?`<div class="pg">${a.map(pcard).join('')}</div>`:'<div class="empty">No deals here yet. Please check back soon!</div>';
-function cgrid(){return `<div class="cg">${D.categories.map(c=>`<button class="ic ${view==='cats'&&cat===c.id?'on':''}" onclick="go('cats','${esc(c.id)}')"><span class="ci">${svg(c.icon,1)}${c.tag==='dot'?'<u></u>':c.tag?`<em>${esc(c.tag)}</em>`:''}</span>${esc(c.name)}</button>`).join('')}</div>`}
-const ART=`<svg class="art" viewBox="0 0 320 280" aria-hidden="true"><defs><radialGradient id="gl" cx="50%" cy="60%" r="55%"><stop offset="0" stop-color="#8b3dff" stop-opacity=".55"/><stop offset="1" stop-color="#8b3dff" stop-opacity="0"/></radialGradient></defs>
+const ICOL=['#e8590c','#d6336c','#0b7285','#1c7ed6','#f08c00','#2f9e44'];
+function cgrid(){return `<div class="cg">${D.categories.map((c,i)=>`<button class="ic ${view==='cats'&&cat===c.id?'on':''}" onclick="go('cats','${esc(c.id)}')"><span class="ci" style="--ic:${ICOL[i%6]}">${svg(c.icon,1)}${c.tag==='dot'?'<u></u>':c.tag?`<em>${esc(c.tag)}</em>`:''}</span>${esc(c.name)}</button>`).join('')}</div>`}
+const ART=`<svg class="art" viewBox="0 0 320 280" aria-hidden="true"><defs><radialGradient id="gl" cx="50%" cy="60%" r="55%"><stop offset="0" stop-color="#ff6b35" stop-opacity=".55"/><stop offset="1" stop-color="#ff6b35" stop-opacity="0"/></radialGradient></defs>
 <ellipse cx="170" cy="190" rx="150" ry="90" fill="url(#gl)"/>
 <g transform="rotate(-16 90 120)"><rect x="30" y="80" width="130" height="86" rx="12" fill="#17b8a6"/><rect x="30" y="108" width="130" height="14" fill="#0c8d7f"/><rect x="78" y="80" width="14" height="86" fill="#ff5a5f"/><path d="M85 80c-18-26-40-6-20 0zM85 80c18-26 40-6 20 0z" fill="#ff5a5f"/></g>
 <circle cx="190" cy="120" r="46" fill="#f5b400"/><circle cx="190" cy="120" r="46" fill="none" stroke="#ffd45c" stroke-width="7"/><circle cx="190" cy="120" r="29" fill="#e08a00"/><text x="190" y="132" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="34" fill="#fff">%</text>
-<rect x="222" y="22" width="40" height="40" rx="10" fill="#7c3aed"/><rect x="268" y="22" width="40" height="40" rx="10" fill="#9d5cff"/><rect x="222" y="68" width="40" height="40" rx="10" fill="#9d5cff"/><circle cx="284" cy="88" r="16" fill="#f5b400"/></svg>`;
+<rect x="222" y="22" width="40" height="40" rx="10" fill="#e8590c"/><rect x="268" y="22" width="40" height="40" rx="10" fill="#d6336c"/><rect x="222" y="68" width="40" height="40" rx="10" fill="#d6336c"/><circle cx="284" cy="88" r="16" fill="#f5b400"/></svg>`;
 /* header / nav */
 function buildNav(){
   const s=D.settings,cs=D.categories;
@@ -276,10 +277,10 @@ function buildNav(){
 }
 /* hero carousel */
 const DEF=[
- {t:'Daily Deals on Kids Gifts',s:'New picks every week',b:'Shop deals',g:'linear-gradient(135deg,#5b16b0,#9b4bf0)',i:'tag',go:"go('deals')"},
+ {t:'Daily Deals on Kids Gifts',s:'New picks every week',b:'Shop deals',g:'linear-gradient(135deg,#a61e4d,#e8590c)',i:'tag',go:"go('deals')"},
  {t:'Return Gifts Under ₹200',s:'Birthday party favourites',b:'Explore',g:'linear-gradient(135deg,#c2410c,#f76707)',i:'party',c:'gifts-by-occasion',u:'Return Gifts'},
  {t:'Toys & Games',s:'Fun they will love',b:'Shop toys',g:'linear-gradient(135deg,#0b6e60,#12a58a)',i:'gamepad',c:'toys-games'},
- {t:'Birthday Gifts',s:'By age, gender and budget',b:'Find gifts',g:'linear-gradient(135deg,#a61e4d,#e64980)',i:'cake',c:'birthday-gifts'},
+ {t:'Birthday Gifts',s:'By age, gender and budget',b:'Find gifts',g:'linear-gradient(135deg,#7c1d3b,#d6336c)',i:'cake',c:'birthday-gifts'},
  {t:'Learning & Creativity',s:'Play that builds skills',b:'Explore',g:'linear-gradient(135deg,#1864ab,#339af0)',i:'book',c:'learning-creativity'}
 ];
 function slides(){
@@ -289,14 +290,14 @@ function slides(){
   if(cu.length)h+=cu.map(b=>{
     const a=`href="${esc(link(b.link||'#'))}" target="_blank" rel="sponsored nofollow noopener"`;
     return b.image?`<a class="sl im" ${a}><img src="${esc(b.image)}" alt="${esc(b.title||'Offer')}" loading="lazy" referrerpolicy="no-referrer"></a>`
-    :`<a class="sl" ${a} style="--g:linear-gradient(135deg,#5b16b0,#9b4bf0)">${svg('gift',0,'wm')}<h3>${esc(b.title)}</h3><p>${esc(b.text||'')}</p><span class="go">Shop now</span></a>`}).join('');
+    :`<a class="sl" ${a} style="--g:linear-gradient(135deg,#a61e4d,#e8590c)">${svg('gift',0,'wm')}<h3>${esc(b.title)}</h3><p>${esc(b.text||'')}</p><span class="go">Shop now</span></a>`}).join('');
   else h+=DEF.filter(d=>!d.c||G(d.c).id).map(d=>`<div class="sl" style="--g:${d.g}">${svg(d.i,0,'wm')}<h3>${esc(d.t)}</h3><p>${esc(d.s)}</p><button class="go" onclick="${d.go||`go('cats','${d.c}','${d.u||''}')`}">${esc(d.b)}</button></div>`).join('');
   return `<section class="cr"><div class="wrap" style="position:relative"><div class="ctr" id="ctr">${h}</div><button class="ca pv" onclick="slide(-1)" aria-label="Previous">${svg('left')}</button><button class="ca nx" onclick="slide(1)" aria-label="Next">${svg('right')}</button></div></section>`;
 }
 function slide(d){const t=$('#ctr');if(t)t.scrollBy({left:d*t.clientWidth*.8,behavior:'smooth'})}
 /* blog */
 function postCard(p){
-  return `<a class="bp" href="${esc(p.link)}" target="_blank" rel="noopener"><div class="bth">${svg('gift')}${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}</div><div class="bpb"><small>${esc(p.tag||'Gift Guide')}</small><h3>${esc(p.title)}</h3><span>Read more →</span></div></a>`;
+  return `<a class="bp" href="${esc(p.link)}" ${p.own?'':'target="_blank" rel="noopener"'}><div class="bth">${svg('gift')}${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}</div><div class="bpb"><small>${esc(p.tag||'Gift Guide')}</small><h3>${esc(p.title)}</h3><span>Read more →</span></div></a>`;
 }
 function postsHTML(){
   if(POSTS===null)return '<div class="bg"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
@@ -318,11 +319,11 @@ function render(t){
   if(view==='home'){
     const hot=A.filter(p=>p.featured),rest=A.filter(p=>!p.featured);
     h+=`<section class="wrap sec" id="catsec"><div class="sh"><h2>Shop by Category</h2><button class="rf" onclick="go('deals')"><i>${svg('tag')}</i>Deals →</button></div>${cgrid()}</section>
-    ${hot.length?`<div class="strip"><div class="wrap">${hot.map(p=>`<a class="sc" href="${esc(link(p.link))}" target="_blank" rel="sponsored nofollow noopener"><span class="st">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:svg(G(p.category).icon,1)}</span><b>${esc(p.title)}</b></a>`).join('')}</div></div>`:''}
+    ${hot.length?`<div class="strip"><div class="wrap">${hot.map(p=>`<a class="sc" href="${esc(link(p.link))}" target="_blank" rel="sponsored nofollow noopener"><span class="st"><img src="${esc(p.image||'logo.png')}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png'"></span><b>${esc(p.title)}</b></a>`).join('')}</div></div>`:''}
     <section class="wrap sec"><div class="sh cn"><div><h2>Today's Trending Offers</h2><p class="ss">Hand-picked deals. Tap to check today's price on Amazon.</p></div></div>${plist(hot.length?hot:A)}
     ${rest.length&&hot.length?`<div class="sh" style="margin-top:26px"><h2>More to Explore</h2></div>${plist(rest)}`:''}
     <div class="promo"><span>Today's best offers on Amazon</span><button class="mb" onclick="go('deals')">More →</button></div></section>
-    <section class="wrap sec" id="blog"><div class="sh"><div><h2>Latest from the Blog</h2><p class="ss">Gift guides and ideas for every age.</p></div><a class="mb" href="${esc(D.settings.blogUrl||'#')}" target="_blank" rel="noopener">All posts →</a></div><div id="posts">${postsHTML()}</div></section>`;
+    <section class="wrap sec" id="blog"><div class="sh"><div><h2>Latest from the Blog</h2><p class="ss">Gift guides and ideas for every age.</p></div><a class="mb" id="allp" href="${esc(D.settings.blogUrl||'#')}" target="_blank" rel="noopener">All posts →</a></div><div id="posts">${postsHTML()}</div></section>`;
   }else if(view==='search'){
     h+=`<section class="wrap sec" id="main"><div class="sh"><h2>Search</h2></div><input class="q" id="q" type="search" placeholder="Search gifts, toys, ideas..." value="${esc(q)}" oninput="q=this.value;res()"><div id="res" style="margin-top:16px"></div></section>`;
   }else if(view==='deals'){
@@ -356,8 +357,14 @@ function go(v,c,s){
 function blogGo(){if(view!=='home'){view='home';render('blog')}else{const e=document.getElementById('blog');if(e)e.scrollIntoView({behavior:'smooth'})}}
 function disc(){const e=document.querySelector(innerWidth>=900?'.fx':'.foot');if(e)e.scrollIntoView({behavior:'smooth'})}
 function blog(){window.open(D.settings.blogUrl||'https://www.kidsgift.in','_blank','noopener')}
-function fillPosts(){const e=$('#posts');if(e)e.innerHTML=postsHTML()}
+let OWN=false;
+function fillPosts(){const e=$('#posts');if(e)e.innerHTML=postsHTML();const a=$('#allp');if(a&&OWN){a.href='post.html';a.removeAttribute('target')}}
 async function loadPosts(){
+  try{
+    const r=await fetch('blog.json?v='+Date.now());
+    if(r.ok){const own=((await r.json()).posts||[]).filter(p=>p.live!==false).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(p=>({title:p.title,link:'post.html?p='+encodeURIComponent(p.slug),image:p.image,tag:p.tag||'Gift Guide',own:1}));
+      if(own.length){POSTS=own;OWN=true;fillPosts();return}}
+  }catch(e){}
   const b=(D.settings.blogUrl||'').replace(/\/$/,'');
   try{
     const r=await fetch(b+'/feeds/posts/default?alt=json&max-results=6');if(!r.ok)throw 0;
@@ -367,9 +374,10 @@ async function loadPosts(){
   }catch(err){POSTS=D.posts||[]}
   fillPosts();
 }
+function hashGo(){const h=location.hash.slice(1);if(h==='deals')go('deals');else if(h==='cats')go('cats','');else if(h==='blog')blogGo()}
 $('#tbi').innerHTML=svg('gift');$('#si').innerHTML=svg('search');$('#hi1').innerHTML=svg('tag');$('#hi2').innerHTML=svg('book');
 $('#n1').innerHTML=svg('home');$('#n2').innerHTML=svg('search');$('#n3').innerHTML=svg('tag');$('#n4').innerHTML=svg('grid');$('#n5').innerHTML=svg('book');
-fetch('products.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;buildNav();render();loadPosts()}).catch(()=>{$('#app').innerHTML='<div class="empty">Could not load deals. Please try again in a moment.</div>'});
+fetch('products.json?v='+Date.now()).then(r=>r.json()).then(d=>{D=d;buildNav();render();loadPosts();hashGo()}).catch(()=>{$('#app').innerHTML='<div class="empty">Could not load deals. Please try again in a moment.</div>'});
 </script>
 </body>
 </html>
