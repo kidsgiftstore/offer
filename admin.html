@@ -38,12 +38,21 @@ input[type=file]{padding:6px;background:#fff}
 .pv blockquote{margin:10px 0;padding:8px 12px;border-left:4px solid #e8590c;background:#fff4ec}
 .pv img{max-width:100%;border-radius:10px}.pbx{background:#fff0f4;border:1px dashed #d6336c;border-radius:10px;padding:10px;margin:10px 0;font-weight:600}
 .pv details{border:1px solid #e7e7ee;border-radius:10px;padding:8px 12px;margin:6px 0}
+.lg{position:fixed;inset:0;background:#101014;display:grid;place-items:center;padding:16px;z-index:100}
+.lgc{background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:360px;display:grid;gap:12px}
+.lgc h1{margin:0;font-size:22px}.lgc p{margin:0;color:#5c5c66;font-size:13px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2f80ed;outline-offset:2px}
 </style>
 </head>
 <body>
-<div class="w">
-<header><b>KidsGift Admin</b><span id="st"></span></header>
+<div class="lg" id="lg"><form class="lgc" onsubmit="login(event)" autocomplete="off">
+<h1>KidsGift Admin</h1><p>Please log in to continue.</p>
+<label>Username<input id="lu" autocomplete="username" required></label>
+<label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
+<button class="b" type="submit">Log in</button><div class="er" id="lgm" role="alert"></div>
+</form></div>
+<div class="w" style="display:none">
+<header><b>KidsGift Admin</b><span><span id="st"></span> <button class="b g s" id="lo" onclick="logout()" style="display:none;margin-left:8px">Logout</button></span></header>
 <div class="tabs" id="tabs"></div>
 <main id="m">Loading...</main>
 </div>
@@ -288,7 +297,7 @@ async function upImg(el,t){
 }
 function dl(n,o){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)+'\n'],{type:'application/json'}));a.download=n;a.click()}
 function resetD(){if(confirm('All unpublished changes will be lost. Continue?')){try{localStorage.removeItem('draft');localStorage.removeItem('draftb')}catch(e){}D=JSON.parse(JSON.stringify(LIVE));BL=JSON.parse(JSON.stringify(LIVEB));$('st').textContent='';draw()}}
-(async()=>{
+async function startApp(){
   const g=async u=>{try{const r=await fetch(u+'?v='+Date.now());if(!r.ok)throw 0;return await r.json()}catch(e){return null}};
   LIVE=(await g('products.json'))||{settings:{},categories:[],products:[]};
   LIVEB=(await g('blog.json'))||{posts:[]};LIVEB.posts=LIVEB.posts||[];
@@ -296,7 +305,22 @@ function resetD(){if(confirm('All unpublished changes will be lost. Continue?'))
   const d=rd('draft'),db=rd('draftb');
   D=d||JSON.parse(JSON.stringify(LIVE));BL=db||JSON.parse(JSON.stringify(LIVEB));BL.posts=BL.posts||[];
   if(d||db)$('st').textContent='Unpublished changes';draw();
-})();
+}
+/* ---------- Login gate ---------- */
+const AH='7d8cb40ed7256f56470cb5b2cc72a3d286c7e2bab9b39342b7723c84d1d59d30',SALT='kidsgift-admin|';
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let fails=0,lockUntil=0;
+async function login(ev){
+  ev.preventDefault();const m=$('lgm');
+  if(!window.crypto||!crypto.subtle){m.textContent='Login needs a secure page (https or localhost).';return}
+  if(Date.now()<lockUntil){m.textContent='Too many attempts. Please wait 30 seconds.';return}
+  const h=await sha(SALT+$('lu').value.trim()+'|'+$('lp').value);
+  if(h===AH){try{sessionStorage.setItem('adm',h)}catch(e){}enter()}
+  else{fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0}m.textContent='Wrong username or password.';$('lp').value=''}
+}
+function enter(){$('lg').style.display='none';document.querySelector('.w').style.display='';$('lo').style.display='';startApp()}
+function logout(){try{sessionStorage.removeItem('adm')}catch(e){}location.reload()}
+try{if(sessionStorage.getItem('adm')===AH)enter()}catch(e){}
 </script>
 </body>
 </html>
