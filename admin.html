@@ -72,7 +72,7 @@ const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/
 const cfg=()=>{try{return JSON.parse(localStorage.getItem('gh')||'{}')}catch(e){return{}}};
 const G=id=>D.categories.find(c=>c.id===id)||{subs:[]};
 function persist(){try{localStorage.setItem('draft',JSON.stringify(D));localStorage.setItem('draftb',JSON.stringify(BL))}catch(e){}$('st').textContent='Unpublished changes'}
-function tab(k){T=k;E=EC=EB=EP=-1;FQ=[];IT={};SIG='';ROWS=[];draw()}
+function tab(k){T=k;E=EC=EB=EP=-1;FQ=[];IT={};SIG='';ROWS=[];Object.keys(AUTO).forEach(x=>delete AUTO[x]);draw()}
 function draw(){
   $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="tab('${k}')">${v}</button>`).join('');
   $('m').innerHTML={p:tabP,c:tabC,n:tabN,b:tabB,s:tabS,pub:tabPub}[T]();
@@ -317,9 +317,33 @@ function h2m(html){
 const pph=id=>{const p=D.products.find(x=>x.id===id);return '<div class="pbx">Product card: '+esc(p?p.title:'(not found)')+'</div>'};
 const mdA=s=>md(s,{p:pph,item:k=>IT[k]});
 const ilOpts=()=>[['Home','./'],['Deals','./#deals'],['All blog posts','?blog']].concat(BL.posts.filter((x,k)=>k!==EP&&x.slug).map(x=>[x.title,'?p='+x.slug])).map(([t,u])=>`<option value="${esc(JSON.stringify([t,u]))}">${esc(t)}</option>`).join('');
+const AUTO={};
+function setAuto(id,v){const el=$(id);if(!el||!v)return false;if(!el.value.trim()||el.value===AUTO[id]){el.value=v;AUTO[id]=v;return true}return false}
+/* tab-separated text (plain paste from Word) -> markdown tables */
+function fixTabs(){
+  const t=$('f_body');if(!t)return 0;
+  const L=t.value.split('\n'),out=[];let i=0,n=0;
+  const cols=l=>l.includes('\t')?l.replace(/\s+$/,'').split('\t').map(c=>c.trim()):null;
+  while(i<L.length){
+    const c=cols(L[i]);
+    if(c&&c.length>=2){
+      let j=i;const rows=[];
+      while(j<L.length){const cc=cols(L[j]);if(cc&&cc.length>=2&&(j===i||cc.length<=c.length)){while(cc.length<c.length)cc.push('');rows.push(cc);j++}else break}
+      if(rows.length>=2){
+        const f=r=>'| '+r.map(x=>x.replace(/\|/g,'\\|')).join(' | ')+' |';
+        if(out.length&&out[out.length-1].trim())out.push('');
+        out.push(f(rows[0]),f(rows[0].map(()=>'---')),...rows.slice(1).map(f),'');n++;i=j;continue;
+      }
+    }
+    out.push(L[i]);i++;
+  }
+  if(n)t.value=out.join('\n');
+  return n;
+}
 function autoImport(){
   const t=$('f_body');if(!t)return[];let v=t.value;const notes=[];
   v=v.replace(/^[ \t]*\d+[ \t]*\/[ \t]*\d+[ \t]*$/gm,'');
+  const tn=fixTabs();if(tn){notes.push(tn+' table(s) rebuilt from tab-separated text.');v=t.value}
   let L=v.split('\n');
   const si=L.findIndex(l=>/^#{1,6}\s+.*seo details/i.test(l));
   if(si>=0){
@@ -327,17 +351,15 @@ function autoImport(){
     const sec=L.slice(si+1,e).join('\n');
     const g=re=>{const m=sec.match(re);return m?m[1].replace(/[*_`]/g,'').trim():''};
     const mt=g(/meta title\W*[:\-–]\s*(.+)/i),dd=g(/meta description\W*[:\-–]\s*(.+)/i),sg=g(/(?:url )?slug\W*[:\-–]\s*(.+)/i);
-    if(mt&&!val('bmt'))$('f_bmt').value=mt;
-    if(dd&&!val('bdesc'))$('f_bdesc').value=dd;
-    if(sg&&!val('bslug'))$('f_bslug').value=slug(sg);
+    setAuto('f_bmt',mt);setAuto('f_bdesc',dd);setAuto('f_bslug',slug(sg));
     L.splice(si,e-si);notes.push('SEO details moved to their fields (SEO title, description, slug).');
   }
-  v=L.join('\n').replace(/^[ \t]*(?:[-*]\s+)?[*_#]*[ \t]*meta description[*_]*[ \t]*[:\-–][ \t]*[*_]*(.+?)[*_]*[ \t]*$/im,(m0,d)=>{if(!val('bdesc')){$('f_bdesc').value=d.trim();notes.push('Meta description filled.')}return''});
-  v=v.replace(/^[ \t]*(?:[-*]\s+)?[*_#]*[ \t]*(?:url )?slug[*_]*[ \t]*[:\-–][ \t]*[*_`\/]*(.+?)[*_`]*[ \t]*$/im,(m0,d)=>{if(!val('bslug')){$('f_bslug').value=slug(d);notes.push('URL slug filled.')}return''});
+  v=L.join('\n').replace(/^[ \t]*(?:[-*]\s+)?[*_#]*[ \t]*meta description[*_]*[ \t]*[:\-–][ \t]*[*_]*(.+?)[*_]*[ \t]*$/im,(m0,d)=>{if(setAuto('f_bdesc',d.trim()))notes.push('Meta description filled.');return''});
+  v=v.replace(/^[ \t]*(?:[-*]\s+)?[*_#]*[ \t]*(?:url )?slug[*_]*[ \t]*[:\-–][ \t]*[*_`\/]*(.+?)[*_`]*[ \t]*$/im,(m0,d)=>{if(setAuto('f_bslug',slug(d)))notes.push('URL slug filled.');return''});
   L=v.split('\n');
   for(let k=0;k<Math.min(L.length,15);k++){
-    const m=L[k].match(/^#\s+(.+?)\s*$/);
-    if(m){if(!val('btitle')){$('f_btitle').value=m[1].replace(/[*_`]/g,'').trim();notes.push('H1 moved to the Title field.')}else notes.push('H1 line removed from body (the Title is the page H1).');L.splice(k,1);break}
+    const m=L[k].match(/^# +([^\t|]+?)\s*$/);
+    if(m){if(setAuto('f_btitle',m[1].replace(/[*_`]/g,'').trim()))notes.push('H1 moved to the Title field.');else notes.push('H1 line removed from body (the Title is the page H1).');L.splice(k,1);break}
   }
   v=L.join('\n').replace(/^\s+/,'').replace(/\s+$/,'')+'\n';
   if(v!==t.value)t.value=v;
@@ -349,6 +371,7 @@ function itemsFrom(b){const col=[];md(b,{collect:col,p:()=>''});const seen={},ro
 function syncItems(){ROWS.forEach((r,k)=>{const a=$('f_ti'+k),b=$('f_tl'+k);if(a&&b&&IT[r.key]){IT[r.key].image=a.value.trim();IT[r.key].link=b.value.trim()}})}
 function scanItems(force){
   const t=$('f_body');if(!t)return;
+  fixTabs();
   syncItems();
   const rows=itemsFrom(t.value);
   rows.forEach(r=>{if(!IT[r.key])IT[r.key]={name:r.name,image:'',link:r.link}});
@@ -364,7 +387,8 @@ document.addEventListener('paste',e=>{
   const t=e.target;if(!t||t.id!=='f_body')return;
   const cd=e.clipboardData,html=cd?cd.getData('text/html'):'',txt=cd?cd.getData('text/plain'):'';
   const note=n=>{const x=$('pnote');if(x)x.textContent=n.join(' ')};
-  if(html&&/<(h[1-6]|ul|ol|table|strong|b|blockquote|li)[\s>]/i.test(html)&&!/^#{1,6}\s/m.test(txt)){
+  const struct=/<(h[1-6]|table|ul|ol|li)[\s>]/i.test(html||''),mdTxt=/^#{1,6} +\S/m.test(txt)||/^\|.+\|\s*$/m.test(txt);
+  if(html&&(struct||(!mdTxt&&/<(strong|b|blockquote)[\s>]/i.test(html)))){
     e.preventDefault();
     const m=h2m(html),a=t.selectionStart,b=t.selectionEnd;
     t.value=t.value.slice(0,a)+m+t.value.slice(b);t.selectionStart=t.selectionEnd=a+m.length;
@@ -399,7 +423,7 @@ function tabB(){
   ${inp('bmt','SEO title for Google (optional, defaults to the Title)',p.mtitle)}
   <div class="tbx"><button onclick="ins('h2')">H2</button><button onclick="ins('h3')">H3</button><button onclick="ins('b')"><b>B</b></button><button onclick="ins('i')"><i>I</i></button><button onclick="ins('a')">Link</button><button onclick="ins('ul')">• Bullets</button><button onclick="ins('ol')">1. Numbered</button><button onclick="ins('q')">Quote</button><button onclick="ins('img')">Image</button></div>
   <textarea id="f_body" onchange="scanItems()" style="min-height:340px" placeholder="Paste your full article here (from Claude: use its Copy button, or select and copy the text).">${esc(p.body)}</textarea><div id="pnote" class="ok" style="font-size:12.5px"></div>
-  <div id="tprods" style="display:grid;gap:8px"></div><div><button class="b g s" onclick="scanItems(true)">Detect products from tables</button></div>
+  <div id="tprods" style="display:grid;gap:8px"></div><div><button class="b g s" onclick="autoImport();scanItems(true)">Detect products from tables</button></div>
   <div class="two"><select id="f_il">${ilOpts()}</select><button class="b g s" onclick="ins('il')">Insert internal link</button></div>
   <div class="two"><select id="f_pp">${D.products.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select><button class="b g s" onclick="ins('p')">Insert product card</button></div>
   <b>FAQ</b><div id="fqs">${fqH()}</div><div><button class="b g s" onclick="addFq()">+ Add question</button></div>
