@@ -35,6 +35,7 @@ input[type=file]{padding:6px;background:#fff}
 .fq{display:grid;gap:6px;background:#fff;border:1px solid #e7e7ee;border-radius:12px;padding:10px;margin-bottom:8px}
 .pv{background:#fff;border:1px solid #e7e7ee;border-radius:14px;padding:16px;line-height:1.7}
 .pv h2{font-size:21px;margin:18px 0 6px}.pv h3{font-size:17px;margin:14px 0 4px}.pv a{color:#d6336c}
+.pv .pn{display:flex;align-items:center;gap:8px}.pv .pn img{width:38px;height:38px;object-fit:contain;border-radius:6px;flex:none;margin:0}.pv a.bl{background:#d6336c;color:#fff;border-radius:6px;padding:3px 9px;text-decoration:none;font-size:13px;white-space:nowrap}
 .pv table{border-collapse:collapse;width:100%}.pv th,.pv td{border:1px solid #e7e7ee;padding:6px 9px;text-align:left}.pv th{background:#fff0f4}.pv .tw{overflow-x:auto}.pv h4{font-size:15px;margin:12px 0 4px}.pv hr{border:0;border-top:1px solid #e7e7ee;margin:16px 0}.pv code{background:#f5f5f7;padding:1px 5px;border-radius:5px}.pv pre{background:#f5f5f7;padding:10px;border-radius:8px;overflow:auto}.pv ul,.pv ol{padding-left:22px}
 .pv blockquote{margin:10px 0;padding:8px 12px;border-left:4px solid #e8590c;background:#fff4ec}
 .pv img{max-width:100%;border-radius:10px}.pbx{background:#fff0f4;border:1px dashed #d6336c;border-radius:10px;padding:10px;margin:10px 0;font-weight:600}
@@ -71,10 +72,11 @@ const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/
 const cfg=()=>{try{return JSON.parse(localStorage.getItem('gh')||'{}')}catch(e){return{}}};
 const G=id=>D.categories.find(c=>c.id===id)||{subs:[]};
 function persist(){try{localStorage.setItem('draft',JSON.stringify(D));localStorage.setItem('draftb',JSON.stringify(BL))}catch(e){}$('st').textContent='Unpublished changes'}
-function tab(k){T=k;E=EC=EB=EP=-1;FQ=[];draw()}
+function tab(k){T=k;E=EC=EB=EP=-1;FQ=[];IT={};SIG='';ROWS=[];draw()}
 function draw(){
   $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="tab('${k}')">${v}</button>`).join('');
   $('m').innerHTML={p:tabP,c:tabC,n:tabN,b:tabB,s:tabS,pub:tabPub}[T]();
+  if(T==='b')setTimeout(()=>scanItems(true),0);
 }
 const up=(t,l)=>`<div><input type="file" accept="image/*" onchange="upImg(this,'${t}')"><div id="up_${t}" style="font-size:12px;margin-top:4px">${l||''}</div></div>`;
 /* ---------- Products ---------- */
@@ -165,6 +167,9 @@ function md(s,O){
   O=O||{};
   const E=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const A=(u,t)=>O.a?O.a(u,t):`<a href="${u}">${t}</a>`;
+  const Q=x=>E(String(x)).replace(/"/g,'&quot;');
+  const plain=x=>String(x==null?'':x).replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[*_`~]/g,'').trim();
+  const norm=x=>plain(x).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
   const inl=x=>{
     const cd=[];
     x=x.replace(/`([^`]+)`/g,(m,c)=>{cd.push(c);return '\u0001'+(cd.length-1)+'\u0001'});
@@ -212,8 +217,24 @@ function md(s,O){
     if(isTbl(i)){
       const hd=cells(L[i]),al=cells(L[i+1]).map(c=>/^:-+:$/.test(c)?'center':/-:$/.test(c)?'right':'');i+=2;
       const rows=[];while(i<L.length&&L[i].trim()&&L[i].includes('|'))rows.push(cells(L[i++]));
-      const td=(t,c,k)=>`<${t}${al[k]?` style="text-align:${al[k]}"`:''}>${inl(c||'')}</${t}>`;
-      out.push(`<div class="tw"><table><thead><tr>${hd.map((c,k)=>td('th',c,k)).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+hd.map((_,k)=>td('td',r[k],k)).join('')+'</tr>').join('')}</tbody></table></div>`);
+      const bc=hd.findIndex(h=>/buy|shop|purchase|link|check price|deal/i.test(plain(h)));
+      let pc=-1;
+      if(bc>=0){pc=hd.findIndex((h,k)=>k!==bc&&/gift|product|item|name|toy|kit|book/i.test(plain(h)));if(pc<0)pc=hd.findIndex((h,k)=>k!==bc&&/[\p{L}\p{N}]/u.test(plain(h)))}
+      const isP=bc>=0&&pc>=0&&pc!==bc;
+      const cell=(t,c,k,r)=>{
+        let h=inl(c||'');const st=al[k]?` style="text-align:${al[k]}"`:'';
+        if(isP&&t==='td'){
+          const it=O.item&&O.item(norm(r[pc]||''));
+          if(k===pc&&it&&it.image)h=`<span class="pn"><img src="${Q(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span>${h}</span></span>`;
+          if(k===bc){
+            if(it&&it.link){const lb=(String(c).match(/\[([^\]]+)\]\([^)]*\)/)||[])[1]||'🛒 Check price';h=A(it.link,inl(lb))}
+            h=h.replace(/<a /g,'<a class="bl" ');
+          }
+        }
+        return `<${t}${st}>${h}</${t}>`;
+      };
+      if(O.collect&&isP)rows.forEach(r=>{const nm=plain(r[pc]||'');if(nm)O.collect.push({name:nm,key:norm(nm),link:((r[bc]||'').match(/\]\(([^)\s]+)\)/)||[])[1]||''})});
+      out.push(`<div class="tw"><table><thead><tr>${hd.map((c,k)=>cell('th',c,k,[])).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+hd.map((_,k)=>cell('td',r[k],k,r)).join('')+'</tr>').join('')}</tbody></table></div>`);
       continue;
     }
     if(m=l.match(/^\{\{product:([\w-]+)\}\}\s*$/)){out.push(O.p?O.p(m[1]):'');i++;continue}
@@ -258,6 +279,14 @@ function h2m(html){
   };
   const el=n=>{
     const t=n.tagName;
+    if((t==='B'||t==='STRONG')&&/normal/.test((n.style&&n.style.fontWeight)||''))return kids(n);
+    if(t==='P'&&/mso-list/i.test(n.getAttribute('style')||'')){
+      const lv=+((n.getAttribute('style').match(/level(\d+)/i)||[])[1]||1);
+      const mk=[...n.querySelectorAll('span')].find(x=>/mso-list:\s*Ignore/i.test(x.getAttribute('style')||''));
+      const ord=mk?/^\s*(\d+|[a-z]|[ivx]+)[.)]/i.test(mk.textContent):false;
+      if(mk)mk.remove();
+      return '\n'+'    '.repeat(lv-1)+(ord?'1. ':'- ')+kids(n).replace(/\n+/g,' ').trim()+'\n';
+    }
     if(/^H[1-6]$/.test(t))return '\n\n'+'#'.repeat(+t[1])+' '+kids(n).replace(/\n+/g,' ').trim()+'\n\n';
     if(t==='P')return '\n\n'+kids(n).trim()+'\n\n';
     if(t==='BR')return '\n';
@@ -286,20 +315,50 @@ function h2m(html){
 }
 
 const pph=id=>{const p=D.products.find(x=>x.id===id);return '<div class="pbx">Product card: '+esc(p?p.title:'(not found)')+'</div>'};
-const mdA=s=>md(s,{p:pph});
+const mdA=s=>md(s,{p:pph,item:k=>IT[k]});
 const ilOpts=()=>[['Home','./'],['Deals','./#deals'],['All blog posts','?blog']].concat(BL.posts.filter((x,k)=>k!==EP&&x.slug).map(x=>[x.title,'?p='+x.slug])).map(([t,u])=>`<option value="${esc(JSON.stringify([t,u]))}">${esc(t)}</option>`).join('');
 function autoImport(){
   const t=$('f_body');if(!t)return[];let v=t.value;const notes=[];
-  v=v.replace(/^[ \t]*[*_#]*[ \t]*meta description[*_]*[ \t]*[:\-–][ \t]*[*_]*(.+?)[*_]*[ \t]*$/im,(m0,d)=>{if(!val('bdesc')){$('f_bdesc').value=d.trim();notes.push('Meta description filled.')}return''});
-  v=v.replace(/^[ \t]*[*_#]*[ \t]*(?:url )?slug[*_]*[ \t]*[:\-–][ \t]*[*_`\/]*(.+?)[*_`]*[ \t]*$/im,(m0,d)=>{if(!val('bslug')){$('f_bslug').value=slug(d);notes.push('URL slug filled.')}return''});
-  const L=v.split('\n');
+  v=v.replace(/^[ \t]*\d+[ \t]*\/[ \t]*\d+[ \t]*$/gm,'');
+  let L=v.split('\n');
+  const si=L.findIndex(l=>/^#{1,6}\s+.*seo details/i.test(l));
+  if(si>=0){
+    let e=si+1;while(e<L.length&&!/^#{1,6}\s/.test(L[e]))e++;
+    const sec=L.slice(si+1,e).join('\n');
+    const g=re=>{const m=sec.match(re);return m?m[1].replace(/[*_`]/g,'').trim():''};
+    const mt=g(/meta title\W*[:\-–]\s*(.+)/i),dd=g(/meta description\W*[:\-–]\s*(.+)/i),sg=g(/(?:url )?slug\W*[:\-–]\s*(.+)/i);
+    if(mt&&!val('bmt'))$('f_bmt').value=mt;
+    if(dd&&!val('bdesc'))$('f_bdesc').value=dd;
+    if(sg&&!val('bslug'))$('f_bslug').value=slug(sg);
+    L.splice(si,e-si);notes.push('SEO details moved to their fields (SEO title, description, slug).');
+  }
+  v=L.join('\n').replace(/^[ \t]*(?:[-*]\s+)?[*_#]*[ \t]*meta description[*_]*[ \t]*[:\-–][ \t]*[*_]*(.+?)[*_]*[ \t]*$/im,(m0,d)=>{if(!val('bdesc')){$('f_bdesc').value=d.trim();notes.push('Meta description filled.')}return''});
+  v=v.replace(/^[ \t]*(?:[-*]\s+)?[*_#]*[ \t]*(?:url )?slug[*_]*[ \t]*[:\-–][ \t]*[*_`\/]*(.+?)[*_`]*[ \t]*$/im,(m0,d)=>{if(!val('bslug')){$('f_bslug').value=slug(d);notes.push('URL slug filled.')}return''});
+  L=v.split('\n');
   for(let k=0;k<Math.min(L.length,15);k++){
     const m=L[k].match(/^#\s+(.+?)\s*$/);
     if(m){if(!val('btitle')){$('f_btitle').value=m[1].replace(/[*_`]/g,'').trim();notes.push('H1 moved to the Title field.')}else notes.push('H1 line removed from body (the Title is the page H1).');L.splice(k,1);break}
   }
-  v=L.join('\n').replace(/^\s+/,'');
+  v=L.join('\n').replace(/^\s+/,'').replace(/\s+$/,'')+'\n';
   if(v!==t.value)t.value=v;
   return notes;
+}
+/* ----- products found in tables ----- */
+let IT={},ROWS=[],SIG='';
+function itemsFrom(b){const col=[];md(b,{collect:col,p:()=>''});const seen={},rows=[];col.forEach(c=>{if(!seen[c.key]){seen[c.key]=1;rows.push(c)}});return rows}
+function syncItems(){ROWS.forEach((r,k)=>{const a=$('f_ti'+k),b=$('f_tl'+k);if(a&&b&&IT[r.key]){IT[r.key].image=a.value.trim();IT[r.key].link=b.value.trim()}})}
+function scanItems(force){
+  const t=$('f_body');if(!t)return;
+  syncItems();
+  const rows=itemsFrom(t.value);
+  rows.forEach(r=>{if(!IT[r.key])IT[r.key]={name:r.name,image:'',link:r.link}});
+  const sig=rows.map(r=>r.key).join('|');
+  if(!force&&sig===SIG)return;
+  ROWS=rows;SIG=sig;drawItems();
+}
+function drawItems(){
+  const e=$('tprods');if(!e)return;
+  e.innerHTML=ROWS.length?`<b>Products found in tables (${ROWS.length})</b><div class="note">Add an image URL and your affiliate link for each product. The image shows beside the product name in the table, and the link becomes its Buy button.</div>`+ROWS.map((r,k)=>`<div class="fq"><b>${esc(r.name)}</b><div class="two"><input id="f_ti${k}" value="${esc(IT[r.key].image)}" placeholder="Image URL"><input id="f_tl${k}" value="${esc(IT[r.key].link)}" placeholder="Affiliate link"></div><div><input type="file" accept="image/*" onchange="upImg(this,'ti${k}')"><div id="up_ti${k}" style="font-size:12px;margin-top:4px"></div></div></div>`).join(''):'<div class="note">No product tables found yet. A table that has a product-name column and a "Buy" column is detected automatically.</div>';
 }
 document.addEventListener('paste',e=>{
   const t=e.target;if(!t||t.id!=='f_body')return;
@@ -309,8 +368,8 @@ document.addEventListener('paste',e=>{
     e.preventDefault();
     const m=h2m(html),a=t.selectionStart,b=t.selectionEnd;
     t.value=t.value.slice(0,a)+m+t.value.slice(b);t.selectionStart=t.selectionEnd=a+m.length;
-    setTimeout(()=>note(['Pasted with formatting kept (headings, lists, tables).'].concat(autoImport())),0);
-  }else setTimeout(()=>note(autoImport()),0);
+    setTimeout(()=>{note(['Pasted with formatting kept (headings, lists, tables).'].concat(autoImport()));scanItems()},0);
+  }else setTimeout(()=>{note(autoImport());scanItems()},0);
 });
 function seoCheck(){
   const t=val('btitle'),dsc=val('bdesc'),b=$('f_body').value;
@@ -328,22 +387,24 @@ const fqH=()=>FQ.map((f,i)=>`<div class="fq"><input id="fq_q${i}" value="${esc(f
 const syncFq=()=>{FQ=FQ.map((f,i)=>({q:$('fq_q'+i).value,a:$('fq_a'+i).value}))};
 function addFq(){syncFq();FQ.push({q:'',a:''});$('fqs').innerHTML=fqH()}
 function delFq(i){syncFq();FQ.splice(i,1);$('fqs').innerHTML=fqH()}
-function editB(i){EP=i;FQ=JSON.parse(JSON.stringify(BL.posts[i].faq||[]));draw();scrollTo(0,0)}
+function editB(i){EP=i;FQ=JSON.parse(JSON.stringify(BL.posts[i].faq||[]));IT=JSON.parse(JSON.stringify(BL.posts[i].items||{}));SIG='';draw();scrollTo(0,0)}
 function tabB(){
   const p=EP>=0?BL.posts[EP]:{live:true};
-  return `<div class="note"><b>Paste your Claude article directly.</b> Headings (H2, H3, H4), bullets, numbered lists, tables, bold, links and FAQ keep the same structure. The first <b># heading</b> moves to the Title (H1), and "Meta description:" and "Slug:" lines fill their boxes. If the FAQ is in the article, Google FAQ schema is created automatically. Use Preview to see the final post and an SEO check.</div>
+  return `<div class="note"><b>Paste your Claude article directly (even with SEO details and tables).</b> Headings (H2, H3, H4), bullets, numbered lists, tables, bold, links and FAQ keep the same structure. The first <b># heading</b> moves to the Title (H1), and "Meta description:" and "Slug:" lines fill their boxes. If the FAQ is in the article, Google FAQ schema is created automatically. Use Preview to see the final post and an SEO check.</div>
   <div class="f" style="margin-top:12px"><b>${EP>=0?'Edit post':'New post'}</b>
   ${inp('btitle','Title (H1)',p.title)}
   <div class="two">${inp('bslug','URL slug (auto if empty)',p.slug,'best-return-gifts')}${inp('btag','Category tag',p.tag,'Gift Guide')}</div>
   ${inp('bimg','Cover image (URL, or upload below)',p.image)}${up('bimg')}
   ${inp('bdesc','Short description (about 150 characters, used for Google)',p.desc)}
+  ${inp('bmt','SEO title for Google (optional, defaults to the Title)',p.mtitle)}
   <div class="tbx"><button onclick="ins('h2')">H2</button><button onclick="ins('h3')">H3</button><button onclick="ins('b')"><b>B</b></button><button onclick="ins('i')"><i>I</i></button><button onclick="ins('a')">Link</button><button onclick="ins('ul')">• Bullets</button><button onclick="ins('ol')">1. Numbered</button><button onclick="ins('q')">Quote</button><button onclick="ins('img')">Image</button></div>
-  <textarea id="f_body" style="min-height:340px" placeholder="Paste your full article here (from Claude: use its Copy button, or select and copy the text).">${esc(p.body)}</textarea><div id="pnote" class="ok" style="font-size:12.5px"></div>
+  <textarea id="f_body" onchange="scanItems()" style="min-height:340px" placeholder="Paste your full article here (from Claude: use its Copy button, or select and copy the text).">${esc(p.body)}</textarea><div id="pnote" class="ok" style="font-size:12.5px"></div>
+  <div id="tprods" style="display:grid;gap:8px"></div><div><button class="b g s" onclick="scanItems(true)">Detect products from tables</button></div>
   <div class="two"><select id="f_il">${ilOpts()}</select><button class="b g s" onclick="ins('il')">Insert internal link</button></div>
   <div class="two"><select id="f_pp">${D.products.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select><button class="b g s" onclick="ins('p')">Insert product card</button></div>
   <b>FAQ</b><div id="fqs">${fqH()}</div><div><button class="b g s" onclick="addFq()">+ Add question</button></div>
   <label class="ck"><input type="checkbox" id="f_blive" ${p.live!==false?'checked':''}> Live (visible on site)</label>
-  <div><button class="b" onclick="saveB()">Save post</button> <button class="b g" onclick="prevB()">Preview</button> ${EP>=0?'<button class="b g" onclick="EP=-1;FQ=[];draw()">Cancel</button>':''}</div>
+  <div><button class="b" onclick="saveB()">Save post</button> <button class="b g" onclick="prevB()">Preview</button> ${EP>=0?'<button class="b g" onclick="EP=-1;FQ=[];IT={};SIG=0;draw()">Cancel</button>':''}</div>
   <div class="er" id="err"></div><div id="bprev"></div></div>
   <h3>Posts (${BL.posts.length})</h3>
   ${BL.posts.map((x,i)=>`<div class="row"><div class="t"><div><b>${esc(x.title)}</b></div><small>${esc(x.tag||'')} · ${x.live===false?'Draft':'Live'} · ${esc(x.date||'')}</small></div><button class="b s g" onclick="editB(${i})">Edit</button><button class="b s r" onclick="delB(${i})">Delete</button></div>`).join('')||'<div class="note">No posts yet.</div>'}`;
@@ -365,20 +426,20 @@ function ins(k){
   t.value=t.value.slice(0,a)+r+t.value.slice(b);t.focus();t.selectionStart=t.selectionEnd=a+r.length;
 }
 function prevB(){
-  syncFq();autoImport();
+  syncFq();autoImport();scanItems();
   const f=FQ.filter(x=>x.q.trim()&&x.a.trim());
   $('bprev').innerHTML='<h3>Preview</h3><div class="note" style="margin-bottom:10px;line-height:1.8"><b>SEO check</b>'+seoCheck()+'</div><div class="pv"><h1 style="font-size:26px;margin:0 0 8px">'+esc(val('btitle'))+'</h1>'+mdA($('f_body').value)+(f.length?'<h2>Frequently Asked Questions</h2>'+f.map(x=>`<details><summary><b>${esc(x.q)}</b></summary><p>${esc(x.a)}</p></details>`).join(''):'')+'</div>';
 }
 function saveB(){
-  syncFq();autoImport();
+  syncFq();autoImport();scanItems();
   const title=val('btitle'),body=$('f_body').value.trim();
   if(!title||!body){err('Title and body are required.');return}
   let sl=slug(val('bslug')||title)||'post-'+Date.now();
   const base=sl;let n=2;while(BL.posts.some((x,i)=>x.slug===sl&&i!==EP))sl=base+'-'+n++;
   const old=EP>=0?BL.posts[EP]:{};
-  const o={slug:sl,title,tag:val('btag')||'Gift Guide',image:val('bimg'),desc:val('bdesc'),date:old.date||new Date().toISOString().slice(0,10),live:$('f_blive').checked,body,faq:FQ.filter(x=>x.q.trim()&&x.a.trim())};
+  const o={slug:sl,title,tag:val('btag')||'Gift Guide',image:val('bimg'),desc:val('bdesc'),date:old.date||new Date().toISOString().slice(0,10),live:$('f_blive').checked,body,mtitle:val('bmt'),items:Object.fromEntries(ROWS.map(r=>[r.key,{name:r.name,image:(IT[r.key]||{}).image||'',link:(IT[r.key]||{}).link||''}])),faq:FQ.filter(x=>x.q.trim()&&x.a.trim())};
   if(EP>=0)BL.posts[EP]=o;else BL.posts.unshift(o);
-  EP=-1;FQ=[];persist();draw();
+  EP=-1;FQ=[];IT={};SIG='';ROWS=[];persist();draw();
 }
 function delB(i){if(confirm('Delete this post?')){BL.posts.splice(i,1);EP=-1;persist();draw()}}
 /* ---------- Settings ---------- */

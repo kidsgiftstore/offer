@@ -248,6 +248,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #2f80
 .pbody th,.pbody td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
 .pbody th{background:#fde8ef;font-weight:700}.pbody tr:last-child td{border-bottom:0}
 .pbody blockquote p{margin:0 0 8px}.pbody blockquote p:last-child{margin:0}
+.pbody .pn{display:flex;align-items:center;gap:10px}
+.pbody .pn img{width:46px;height:46px;object-fit:contain;border-radius:8px;background:var(--t);flex:none;margin:0;display:block}
+.pbody a.bl{display:inline-block;background:var(--p);color:#fff!important;text-decoration:none;border-radius:8px;padding:6px 12px;font-size:13.5px;font-weight:600;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -301,7 +304,7 @@ const BASE_T=document.title,BASE_D=document.getElementById('md').content;
 const act=()=>D.products.filter(p=>p.active!==false);
 const off=p=>(+p.mrp>+p.price&&+p.price>0)?Math.round((1-p.price/p.mrp)*100):0;
 const G=id=>D.categories.find(c=>c.id===id)||{};
-function link(u){try{const x=new URL(u),t=D.settings.tag;if(t&&/(^|\.)amazon\./.test(x.hostname)&&!x.searchParams.has('tag'))x.searchParams.set('tag',t);return x.href}catch(e){return u}}
+function link(u){try{const x=new URL(u),t=D.settings.tag;if(t&&/(^|\.)amazon\./.test(x.hostname)&&(!x.searchParams.has('tag')||/^yourtag/i.test(x.searchParams.get('tag'))))x.searchParams.set('tag',t);return x.href}catch(e){return u}}
 const plat=p=>p.platform||'Amazon';
 function pcard(p){
   const o=off(p),img=p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png';this.className='ph'">`:'<img class="ph" src="logo.png" alt="">';
@@ -374,6 +377,9 @@ function md(s,O){
   O=O||{};
   const E=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const A=(u,t)=>O.a?O.a(u,t):`<a href="${u}">${t}</a>`;
+  const Q=x=>E(String(x)).replace(/"/g,'&quot;');
+  const plain=x=>String(x==null?'':x).replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[*_`~]/g,'').trim();
+  const norm=x=>plain(x).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
   const inl=x=>{
     const cd=[];
     x=x.replace(/`([^`]+)`/g,(m,c)=>{cd.push(c);return '\u0001'+(cd.length-1)+'\u0001'});
@@ -421,8 +427,24 @@ function md(s,O){
     if(isTbl(i)){
       const hd=cells(L[i]),al=cells(L[i+1]).map(c=>/^:-+:$/.test(c)?'center':/-:$/.test(c)?'right':'');i+=2;
       const rows=[];while(i<L.length&&L[i].trim()&&L[i].includes('|'))rows.push(cells(L[i++]));
-      const td=(t,c,k)=>`<${t}${al[k]?` style="text-align:${al[k]}"`:''}>${inl(c||'')}</${t}>`;
-      out.push(`<div class="tw"><table><thead><tr>${hd.map((c,k)=>td('th',c,k)).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+hd.map((_,k)=>td('td',r[k],k)).join('')+'</tr>').join('')}</tbody></table></div>`);
+      const bc=hd.findIndex(h=>/buy|shop|purchase|link|check price|deal/i.test(plain(h)));
+      let pc=-1;
+      if(bc>=0){pc=hd.findIndex((h,k)=>k!==bc&&/gift|product|item|name|toy|kit|book/i.test(plain(h)));if(pc<0)pc=hd.findIndex((h,k)=>k!==bc&&/[\p{L}\p{N}]/u.test(plain(h)))}
+      const isP=bc>=0&&pc>=0&&pc!==bc;
+      const cell=(t,c,k,r)=>{
+        let h=inl(c||'');const st=al[k]?` style="text-align:${al[k]}"`:'';
+        if(isP&&t==='td'){
+          const it=O.item&&O.item(norm(r[pc]||''));
+          if(k===pc&&it&&it.image)h=`<span class="pn"><img src="${Q(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span>${h}</span></span>`;
+          if(k===bc){
+            if(it&&it.link){const lb=(String(c).match(/\[([^\]]+)\]\([^)]*\)/)||[])[1]||'🛒 Check price';h=A(it.link,inl(lb))}
+            h=h.replace(/<a /g,'<a class="bl" ');
+          }
+        }
+        return `<${t}${st}>${h}</${t}>`;
+      };
+      if(O.collect&&isP)rows.forEach(r=>{const nm=plain(r[pc]||'');if(nm)O.collect.push({name:nm,key:norm(nm),link:((r[bc]||'').match(/\]\(([^)\s]+)\)/)||[])[1]||''})});
+      out.push(`<div class="tw"><table><thead><tr>${hd.map((c,k)=>cell('th',c,k,[])).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+hd.map((_,k)=>cell('td',r[k],k,r)).join('')+'</tr>').join('')}</tbody></table></div>`);
       continue;
     }
     if(m=l.match(/^\{\{product:([\w-]+)\}\}\s*$/)){out.push(O.p?O.p(m[1]):'');i++;continue}
@@ -451,13 +473,13 @@ function faqFromBody(b){
   if(q)out.push(q);
   return out.filter(x=>x.q&&x.a).slice(0,10);
 }
-const mdp=s=>md(s,{p:prodBox,a:(u,t)=>{const a=AFF.test(u),ext=/^https?:/.test(u)&&!/kidsgift\.in/.test(u)&&u.indexOf(location.hostname)<0;return `<a href="${a?link(u):u}"${a?' target="_blank" rel="sponsored nofollow noopener"':ext?' target="_blank" rel="noopener"':''}>${t}</a>`}});
+const mdp=(s,items)=>md(s,{p:prodBox,item:k=>items&&items[k],a:(u,t)=>{const raw=u.replace(/&amp;/g,'&'),a=AFF.test(raw),ext=/^https?:/.test(raw)&&!/kidsgift\.in/.test(raw)&&raw.indexOf(location.hostname)<0;return `<a href="${esc(a?link(raw):raw)}"${a?' target="_blank" rel="sponsored nofollow noopener"':ext?' target="_blank" rel="noopener"':''}>${t}</a>`}});
 const pq=p=>'?p='+encodeURIComponent(p.slug);
 function postView(){
   const p=BP.find(x=>x.slug===PS);
   if(!p)return `<section class="wrap sec" id="main"><div class="empty">This post was not found. <a class="mb" href="?blog">See all posts</a></div></section>`;
   const faq=(p.faq||[]).filter(f=>f.q&&f.a),d=p.desc||p.title;
-  document.title=p.title+' | KidsGift';$('#md').content=d;
+  document.title=p.mtitle||(p.title+' | KidsGift');$('#md').content=d;
   const can=location.origin+location.pathname+pq(p),cl=document.createElement('link');cl.rel='canonical';cl.href=can;document.head.appendChild(cl);
   ld({'@context':'https://schema.org','@type':'Article',headline:p.title,description:d,image:p.image?[new URL(p.image,location.href).href]:undefined,datePublished:p.date,mainEntityOfPage:can});
   const sf=faq.length?faq:faqFromBody(p.body||'');
@@ -468,7 +490,7 @@ function postView(){
   <span class="tagc">${esc(p.tag||'Gift Guide')}</span><h1>${esc(p.title)}</h1><div class="meta">${fmt(p.date)}</div>
   <div class="aff">This post contains affiliate links. If you buy through them we may earn a small commission at no extra cost to you.</div>
   ${p.image?`<img class="cover" src="${esc(p.image)}" alt="${esc(p.title)}" onerror="this.remove()">`:''}
-  <div class="pbody">${mdp(p.body||'')}</div>
+  <div class="pbody">${mdp(p.body||'',p.items)}</div>
   ${faq.length?`<section class="faq"><h2>Frequently Asked Questions</h2>${faq.map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>`:''}
   </article>
   <aside class="side">
