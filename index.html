@@ -512,6 +512,24 @@ function footer(){
   <div><h4>Disclosure</h4><p>As an Amazon Associate we earn from qualifying purchases. We may also earn a commission from other partner stores linked here. Prices and offers can change, so please check before you buy.</p></div>
   </div><div class="fb"><span>© ${new Date().getFullYear()} ${n}. All rights reserved.</span><span>kidsgift.in</span></div></div></footer>`;
 }
+let GA='',lastPV='';
+function initGA(){
+  const id=(D.settings.gaId||'').trim();
+  if(!/^G-[A-Z0-9]{6,}$/i.test(id)||GA)return;
+  GA=id;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  gtag('js',new Date());gtag('config',id,{send_page_view:false});
+  const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(sc);
+}
+function trackView(){
+  if(!GA||!window.gtag)return;
+  const path=view==='post'?'/?p='+PS:view==='blogs'?'/?blog':view==='deals'?'/deals':view==='search'?'/search':view==='cats'?'/categories'+(cat?'/'+cat:'')+(sub?'/'+encodeURIComponent(sub):''):'/';
+  if(path===lastPV)return;lastPV=path;
+  gtag('event','page_view',{page_title:document.title,page_location:location.origin+path,page_path:path});
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');
+  if(a&&GA&&window.gtag)gtag('event','affiliate_click',{link_url:a.href,link_domain:a.hostname,link_text:(a.textContent||'').trim().slice(0,60),transport_type:'beacon'});
+});
 function render(t){
   resetSeo();
   const A=act();let h=slides();
@@ -540,6 +558,7 @@ function render(t){
   document.querySelectorAll('.nb button,.nl[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   document.querySelectorAll('.nl[data-c]').forEach(b=>b.classList.toggle('on',view==='cats'&&b.dataset.c===cat));
   if(view==='search'){res();const x=$('#tq');if(x&&x.value!==q)x.value=q}
+  trackView();
   const e=t&&document.getElementById(t);
   if(e)e.scrollIntoView({behavior:'smooth',block:'start'});else if(t==='top')scrollTo(0,0);
 }
@@ -576,7 +595,7 @@ Promise.all([fetch('products.json?v='+Date.now()).then(r=>r.json()),fetch('blog.
   D=d;BP=(b.posts||[]).filter(p=>p.live!==false).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
   const U=new URLSearchParams(location.search);
   if(U.get('p')){view='post';PS=U.get('p')}else if(U.has('blog'))view='blogs';
-  buildNav();render();loadPosts();hashGo();
+  initGA();buildNav();render();loadPosts();hashGo();
 }).catch(()=>{$('#app').innerHTML='<div class="empty">Could not load deals. Please try again in a moment.</div>'});
 </script>
 </body>

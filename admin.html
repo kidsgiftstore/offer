@@ -475,10 +475,11 @@ function tabS(){
   <div class="f" style="margin-top:12px"><b>Affiliate &amp; blog</b>
   ${inp('tag','Amazon Associates tag (e.g. kidsgift-21)',s.tag,'yourtag-21')}
   ${inp('blogUrl','Old blog link (Blogspot)',s.blogUrl)}
+  ${inp('gaId','Google Analytics 4 ID (starts with G-)',s.gaId,'G-XXXXXXXXXX')}
   <div class="note">When a tag is set, it is added to every amazon.in link automatically (products, banners and blog posts). Links of Flipkart, Meesho, Myntra and other platforms are used exactly as you paste them, so paste your final affiliate link. Short links like amzn.to cannot take a tag, so create those from SiteStripe with your tag already in them.</div>
   <div class="er" id="err"></div><div><button class="b" onclick="saveS()">Save settings</button></div></div>`;
 }
-function saveS(){['siteName','tagline','topText','introText','heroSub','btnText','tag','blogUrl'].forEach(k=>D.settings[k]=val(k));persist();$('err').className='ok';err('Saved as draft. Use the Publish tab to make it live.')}
+function saveS(){['siteName','tagline','topText','introText','heroSub','btnText','tag','blogUrl','gaId'].forEach(k=>D.settings[k]=val(k));persist();$('err').className='ok';err('Saved as draft. Use the Publish tab to make it live.')}
 /* ---------- Publish ---------- */
 function tabPub(){
   const c=cfg();
