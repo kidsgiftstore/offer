@@ -512,7 +512,16 @@ function footer(){
   <div><h4>Disclosure</h4><p>As an Amazon Associate we earn from qualifying purchases. We may also earn a commission from other partner stores linked here. Prices and offers can change, so please check before you buy.</p></div>
   </div><div class="fb"><span>© ${new Date().getFullYear()} ${n}. All rights reserved.</span><span>kidsgift.in</span></div></div></footer>`;
 }
-let GA='',lastPV='';
+let GA='',GTM='',PX='',lastPV='';
+function injectHTML(html,target){
+  if(!html||!html.trim())return;
+  const t=document.createElement('template');t.innerHTML=html;
+  [...t.content.childNodes].forEach(n=>{
+    if(n.nodeType!==1)return;
+    if(n.tagName==='SCRIPT'){const x=document.createElement('script');[...n.attributes].forEach(a=>x.setAttribute(a.name,a.value));x.text=n.textContent;target.appendChild(x)}
+    else target.appendChild(document.importNode(n,true));
+  });
+}
 function initGA(){
   const id=(D.settings.gaId||'').trim();
   if(!/^G-[A-Z0-9]{6,}$/i.test(id)||GA)return;
@@ -520,15 +529,39 @@ function initGA(){
   gtag('js',new Date());gtag('config',id,{send_page_view:false});
   const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(sc);
 }
+function initGTM(){
+  const id=(D.settings.gtmId||'').trim();
+  if(!/^GTM-[A-Z0-9]{4,}$/i.test(id)||GTM)return;
+  GTM=id;window.dataLayer=window.dataLayer||[];dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
+  const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtm.js?id='+encodeURIComponent(id);document.head.appendChild(sc);
+}
+function initPixel(){
+  const id=(D.settings.fbPixelId||'').trim();
+  if(!/^\d{8,20}$/.test(id)||PX)return;
+  PX=id;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init',id);
+}
+function initTags(){
+  initGA();initGTM();initPixel();
+  injectHTML(D.settings.headCode,document.head);injectHTML(D.settings.bodyCode,document.body);
+}
 function trackView(){
-  if(!GA||!window.gtag)return;
+  if(!GA&&!GTM&&!PX)return;
   const path=view==='post'?'/?p='+PS:view==='blogs'?'/?blog':view==='deals'?'/deals':view==='search'?'/search':view==='cats'?'/categories'+(cat?'/'+cat:'')+(sub?'/'+encodeURIComponent(sub):''):'/';
   if(path===lastPV)return;lastPV=path;
-  gtag('event','page_view',{page_title:document.title,page_location:location.origin+path,page_path:path});
+  const d={page_title:document.title,page_location:location.origin+path,page_path:path};
+  if(GA&&window.gtag)gtag('event','page_view',d);
+  if(GTM)dataLayer.push(Object.assign({event:'virtual_page_view'},d));
+  if(PX&&window.fbq)fbq('track','PageView');
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');
-  if(a&&GA&&window.gtag)gtag('event','affiliate_click',{link_url:a.href,link_domain:a.hostname,link_text:(a.textContent||'').trim().slice(0,60),transport_type:'beacon'});
+  if(!a)return;
+  const d={link_url:a.href,link_domain:a.hostname,link_text:(a.textContent||'').trim().slice(0,60)};
+  if(GA&&window.gtag)gtag('event','affiliate_click',Object.assign({transport_type:'beacon'},d));
+  if(GTM)dataLayer.push(Object.assign({event:'affiliate_click'},d));
+  if(PX&&window.fbq)fbq('trackCustom','AffiliateClick',d);
 });
 function render(t){
   resetSeo();
@@ -595,7 +628,7 @@ Promise.all([fetch('products.json?v='+Date.now()).then(r=>r.json()),fetch('blog.
   D=d;BP=(b.posts||[]).filter(p=>p.live!==false).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
   const U=new URLSearchParams(location.search);
   if(U.get('p')){view='post';PS=U.get('p')}else if(U.has('blog'))view='blogs';
-  initGA();buildNav();render();loadPosts();hashGo();
+  initTags();buildNav();render();loadPosts();hashGo();
 }).catch(()=>{$('#app').innerHTML='<div class="empty">Could not load deals. Please try again in a moment.</div>'});
 </script>
 </body>

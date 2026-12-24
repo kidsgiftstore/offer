@@ -475,11 +475,19 @@ function tabS(){
   <div class="f" style="margin-top:12px"><b>Affiliate &amp; blog</b>
   ${inp('tag','Amazon Associates tag (e.g. kidsgift-21)',s.tag,'yourtag-21')}
   ${inp('blogUrl','Old blog link (Blogspot)',s.blogUrl)}
-  ${inp('gaId','Google Analytics 4 ID (starts with G-)',s.gaId,'G-XXXXXXXXXX')}
+
   <div class="note">When a tag is set, it is added to every amazon.in link automatically (products, banners and blog posts). Links of Flipkart, Meesho, Myntra and other platforms are used exactly as you paste them, so paste your final affiliate link. Short links like amzn.to cannot take a tag, so create those from SiteStripe with your tag already in them.</div>
+  </div>
+  <div class="f" style="margin-top:12px"><b>Tracking &amp; tags</b>
+  ${inp('gaId','Google Analytics 4 ID',s.gaId,'G-XXXXXXXXXX')}
+  ${inp('gtmId','Google Tag Manager ID',s.gtmId,'GTM-XXXXXXX')}
+  ${inp('fbPixelId','Meta (Facebook) Pixel ID',s.fbPixelId,'1234567890123456')}
+  <label>Custom code in head (Clarity, Pinterest, TikTok, Hotjar etc.)<textarea id="f_headCode" style="min-height:110px;font-family:monospace;font-size:12.5px" placeholder="&lt;script&gt;...&lt;&#47;script&gt;">${esc(s.headCode)}</textarea></label>
+  <label>Custom code at end of body (optional)<textarea id="f_bodyCode" style="min-height:80px;font-family:monospace;font-size:12.5px" placeholder="&lt;script&gt;...&lt;&#47;script&gt;">${esc(s.bodyCode)}</textarea></label>
+  <div class="note">Only paste codes you trust. Use Google Analytics either here directly or inside Tag Manager, not both, or visits are counted twice. Codes load on the public site only, never in this admin.</div>
   <div class="er" id="err"></div><div><button class="b" onclick="saveS()">Save settings</button></div></div>`;
 }
-function saveS(){['siteName','tagline','topText','introText','heroSub','btnText','tag','blogUrl','gaId'].forEach(k=>D.settings[k]=val(k));persist();$('err').className='ok';err('Saved as draft. Use the Publish tab to make it live.')}
+function saveS(){['siteName','tagline','topText','introText','heroSub','btnText','tag','blogUrl','gaId','gtmId','fbPixelId','headCode','bodyCode'].forEach(k=>D.settings[k]=val(k));persist();$('err').className='ok';err('Saved as draft. Use the Publish tab to make it live.')}
 /* ---------- Publish ---------- */
 function tabPub(){
   const c=cfg();
