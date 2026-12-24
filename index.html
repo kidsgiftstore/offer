@@ -6,6 +6,16 @@
 <title>KidsGift - Trusted Kids Gift Guide | Toys, Gifts & Amazon Deals</title>
 <meta name="description" id="md" content="Gift ideas, toys and the best Amazon deals for kids: birthday gifts, return gifts, STEM toys, baby gifts and more.">
 <meta name="theme-color" content="#101014">
+<meta name="robots" id="rb" content="index,follow,max-image-preview:large">
+<link rel="canonical" id="cn" href="https://kidsgift.in/">
+<meta property="og:site_name" content="KidsGift">
+<meta property="og:type" id="ogt" content="website">
+<meta property="og:title" id="ogti" content="KidsGift - Trusted Kids Gift Guide | Toys, Gifts &amp; Amazon Deals">
+<meta property="og:description" id="ogd" content="Gift ideas, toys and the best Amazon deals for kids: birthday gifts, return gifts, STEM toys, baby gifts and more.">
+<meta property="og:url" id="ogu" content="https://kidsgift.in/">
+<meta property="og:image" id="ogi" content="https://kidsgift.in/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kidsgift.in/#org","name":"KidsGift","url":"https://kidsgift.in/","logo":"https://kidsgift.in/logo.png"},{"@type":"WebSite","@id":"https://kidsgift.in/#site","url":"https://kidsgift.in/","name":"KidsGift","publisher":{"@id":"https://kidsgift.in/#org"},"potentialAction":{"@type":"SearchAction","target":"https://kidsgift.in/?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script>
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -362,10 +372,16 @@ function postsHTML(){
 const AFF=/amazon\.|amzn\.|flipkart\.|fkrt\.|meesho\.|myntra\./i;
 const fmt=d=>{try{return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d||''}};
 function ld(o){const x=document.createElement('script');x.type='application/ld+json';x.className='ldj';x.textContent=JSON.stringify(o);document.head.appendChild(x)}
-function resetSeo(){
-  document.querySelectorAll('script.ldj').forEach(x=>x.remove());
-  const c=document.querySelector('link[rel=canonical]');if(c)c.remove();
-  if(view!=='post'){document.title=BASE_T;$('#md').content=BASE_D}
+let SE={};
+const SITE=()=>(D.settings.siteUrl||location.origin).replace(/\/+$/,'');
+const pu=p=>'/?p='+encodeURIComponent(p.slug);
+function resetSeo(){document.querySelectorAll('script.ldj').forEach(x=>x.remove());SE={}}
+function seo(o){
+  o=o||{};const base=SITE(),url=base+(o.path||'/'),t=o.title||BASE_T,d=o.desc||BASE_D;
+  document.title=t;$('#md').content=d;$('#cn').href=url;
+  $('#ogti').content=t;$('#ogd').content=d;$('#ogu').content=url;$('#ogt').content=o.type||'website';
+  const im=o.image||'logo.png';$('#ogi').content=/^https?:/i.test(im)?im:base+'/'+im.replace(/^\/+/,'');
+  $('#rb').content=o.noindex?'noindex,follow':'index,follow,max-image-preview:large';
 }
 function clearQ(){if(location.search)history.replaceState(null,'',location.pathname+location.hash)}
 function prodBox(id){
@@ -477,10 +493,11 @@ const mdp=(s,items)=>md(s,{p:prodBox,item:k=>items&&items[k],a:(u,t)=>{const raw
 const pq=p=>'?p='+encodeURIComponent(p.slug);
 function postView(){
   const p=BP.find(x=>x.slug===PS);
-  if(!p)return `<section class="wrap sec" id="main"><div class="empty">This post was not found. <a class="mb" href="?blog">See all posts</a></div></section>`;
+  if(!p){SE={title:'Post not found | KidsGift',noindex:true,path:'/'};return `<section class="wrap sec" id="main"><div class="empty">This post was not found. <a class="mb" href="?blog">See all posts</a></div></section>`}
   const faq=(p.faq||[]).filter(f=>f.q&&f.a),d=p.desc||p.title;
-  document.title=p.mtitle||(p.title+' | KidsGift');$('#md').content=d;
-  const can=location.origin+location.pathname+pq(p),cl=document.createElement('link');cl.rel='canonical';cl.href=can;document.head.appendChild(cl);
+  const can=SITE()+pu(p);
+  SE={title:p.mtitle||(p.title+' | KidsGift'),desc:d,path:pu(p),image:p.image,type:'article'};
+  ld({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:SITE()+'/'},{'@type':'ListItem',position:2,name:'Blog',item:SITE()+'/?blog'},{'@type':'ListItem',position:3,name:p.title,item:can}]});
   ld({'@context':'https://schema.org','@type':'Article',headline:p.title,description:d,image:p.image?[new URL(p.image,location.href).href]:undefined,datePublished:p.date,mainEntityOfPage:can});
   const sf=faq.length?faq:faqFromBody(p.body||'');
   if(sf.length)ld({'@context':'https://schema.org','@type':'FAQPage',mainEntity:sf.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))});
@@ -507,8 +524,8 @@ function footer(){
   return `<footer class="foot"><div class="wrap"><img src="logo.png" alt="" onerror="this.remove()"><br>As an Amazon Associate we earn from qualifying purchases. We may also earn a commission from other partner stores linked here. Prices and offers can change, so please check before you buy.<br><a href="${esc(s.blogUrl||'#')}">Read gift guides on kidsgift.in</a></div></footer>
   <footer class="fx"><div class="wrap"><div class="fg">
   <div><div class="fl"><img src="logo.png" alt="" onerror="this.remove()">${n}</div><p>Trusted Kids Gift Guide. Gift ideas, toys and the best Amazon deals for kids, all in one place.</p></div>
-  <div><h4>Quick Links</h4><button class="lk" onclick="go('home')">Home</button><button class="lk" onclick="go('deals')">Deals & Offers</button><button class="lk" onclick="go('cats','')">All Categories</button><a class="lk" href="${esc(s.blogUrl||'#')}" target="_blank" rel="noopener">Blog & Gift Guides</a></div>
-  <div><h4>Popular Categories</h4>${D.categories.slice(0,6).map(c=>`<button class="lk" onclick="go('cats','${esc(c.id)}')">${esc(c.name)}</button>`).join('')}</div>
+  <div><h4>Quick Links</h4><button class="lk" onclick="go('home')">Home</button><a class="lk" href="?deals" onclick="event.preventDefault();go('deals')">Deals & Offers</a><button class="lk" onclick="go('cats','')">All Categories</button><a class="lk" href="${esc(s.blogUrl||'#')}" target="_blank" rel="noopener">Blog & Gift Guides</a></div>
+  <div><h4>Popular Categories</h4>${D.categories.slice(0,12).map(c=>`<a class="lk" href="?c=${encodeURIComponent(c.id)}" onclick="event.preventDefault();go('cats','${esc(c.id)}')">${esc(c.name)}</a>`).join('')}</div>
   <div><h4>Disclosure</h4><p>As an Amazon Associate we earn from qualifying purchases. We may also earn a commission from other partner stores linked here. Prices and offers can change, so please check before you buy.</p></div>
   </div><div class="fb"><span>© ${new Date().getFullYear()} ${n}. All rights reserved.</span><span>kidsgift.in</span></div></div></footer>`;
 }
@@ -574,13 +591,16 @@ function render(t){
     ${rest.length&&hot.length?`<div class="sh" style="margin-top:26px"><h2>More to Explore</h2></div>${plist(rest)}`:''}
     <div class="promo"><span>Today's best offers on Amazon</span><button class="mb" onclick="go('deals')">More →</button></div></section>
     <section class="wrap sec" id="blog"><div class="sh"><div><h2>Latest from the Blog</h2><p class="ss">Gift guides and ideas for every age.</p></div><a class="mb" id="allp" href="${esc(D.settings.blogUrl||'#')}" target="_blank" rel="noopener">All posts →</a></div><div id="posts">${postsHTML()}</div></section>`;
-  }else if(view==='post'){h+=postView()}else if(view==='blogs'){h+=blogsView()}else if(view==='search'){
+  }else if(view==='post'){h+=postView()}else if(view==='blogs'){SE={title:'Blog: Kids Gift Guides & Ideas | KidsGift',desc:'Gift guides, toy ideas and smart buying tips for every age, with the best Amazon deals for kids.',path:'/?blog',noindex:!BP.length};h+=blogsView()}else if(view==='search'){
+    SE={title:'Search | KidsGift',noindex:true,path:'/'};
     h+=`<section class="wrap sec" id="main"><div class="sh"><h2>Search</h2></div><input class="q" id="q" type="search" placeholder="Search gifts, toys, ideas..." value="${esc(q)}" oninput="q=this.value;res()"><div id="res" style="margin-top:16px"></div></section>`;
   }else if(view==='deals'){
     const d=A.filter(p=>p.badge||off(p)||p.deal).sort((a,b)=>off(b)-off(a));
+    SE={title:'Deals & Offers on Kids Gifts | KidsGift',desc:'Latest offers on toys, games and gifts for kids. Hand-picked deals with the best prices.',path:'/?deals',noindex:!d.length};
     h+=`<section class="wrap sec" id="main"><div class="sh"><h2>Deals & Offers</h2></div>${plist(d)}</section>`;
   }else{
     const g=G(cat);let f=cat?A.filter(p=>p.category===cat):A;if(sub)f=f.filter(p=>p.sub===sub);
+    {const nm=sub||g.name;SE=cat?{title:`${nm||'Category'} - Gift Ideas & Deals | KidsGift`,desc:`Shop ${nm||'kids gift'} ideas and the latest deals. Hand-picked kids gifts and toys on KidsGift.`,path:'/?c='+encodeURIComponent(cat)+(sub?'&s='+encodeURIComponent(sub):''),noindex:!f.length||!g.id}:{title:'All Kids Gift Categories | KidsGift',noindex:true,path:'/'}}
     h+=`<section class="wrap sec" id="catsec"><div class="sh"><h2>Categories</h2></div>${cgrid()}</section>
     <section class="wrap sec" id="plist"><div class="sh"><h2>${esc(sub||g.name||'All Products')}</h2></div>
     ${g.subs&&g.subs.length?`<div class="chips"><button class="chip ${!sub?'on':''}" onclick="go('cats','${esc(cat)}','')">All</button>${g.subs.map(x=>`<button class="chip ${sub===x?'on':''}" onclick="go('cats','${esc(cat)}',this.textContent)">${esc(x)}</button>`).join('')}</div>`:''}
@@ -588,6 +608,7 @@ function render(t){
   }
   h+=footer();
   $('#app').innerHTML=h;
+  seo(SE);
   document.querySelectorAll('.nb button,.nl[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   document.querySelectorAll('.nl[data-c]').forEach(b=>b.classList.toggle('on',view==='cats'&&b.dataset.c===cat));
   if(view==='search'){res();const x=$('#tq');if(x&&x.value!==q)x.value=q}
@@ -628,7 +649,10 @@ Promise.all([fetch('products.json?v='+Date.now()).then(r=>r.json()),fetch('blog.
   D=d;BP=(b.posts||[]).filter(p=>p.live!==false).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
   const U=new URLSearchParams(location.search);
   if(U.get('p')){view='post';PS=U.get('p')}else if(U.has('blog'))view='blogs';
-  initTags();buildNav();render();loadPosts();hashGo();
+  else if(U.has('c')){view='cats';cat=U.get('c')||'';sub=U.get('s')||''}
+  else if(U.has('deals'))view='deals';
+  else if(U.has('q')){view='search';q=U.get('q')||''}
+  initTags();buildNav();render(view==='cats'&&cat?'plist':undefined);loadPosts();hashGo();
 }).catch(()=>{$('#app').innerHTML='<div class="empty">Could not load deals. Please try again in a moment.</div>'});
 </script>
 </body>

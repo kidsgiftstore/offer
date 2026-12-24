@@ -60,7 +60,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 <script>
 let D,BL,LIVE,LIVEB,T='p',E=-1,EC=-1,EB=-1,EP=-1,FS='',FQ=[];
-const TABS={p:'Products',c:'Categories',n:'Banners',b:'Blog',s:'Settings',pub:'Publish'};
+const TABS={p:'Products',c:'Categories',n:'Banners',b:'Blog',r:'Redirects',s:'Settings',pub:'Publish'};
 const PLATS=['Amazon','Flipkart','Meesho','Myntra'];
 const ICONS=['gift','cake','gamepad','book','baby','rupee','party','heart','user','star','bag','bulb'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -75,7 +75,7 @@ function persist(){try{localStorage.setItem('draft',JSON.stringify(D));localStor
 function tab(k){T=k;E=EC=EB=EP=-1;FQ=[];IT={};SIG='';ROWS=[];Object.keys(AUTO).forEach(x=>delete AUTO[x]);draw()}
 function draw(){
   $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="tab('${k}')">${v}</button>`).join('');
-  $('m').innerHTML={p:tabP,c:tabC,n:tabN,b:tabB,s:tabS,pub:tabPub}[T]();
+  $('m').innerHTML={p:tabP,c:tabC,n:tabN,b:tabB,r:tabR,s:tabS,pub:tabPub}[T]();
   if(T==='b')setTimeout(()=>scanItems(true),0);
 }
 const up=(t,l)=>`<div><input type="file" accept="image/*" onchange="upImg(this,'${t}')"><div id="up_${t}" style="font-size:12px;margin-top:4px">${l||''}</div></div>`;
@@ -475,6 +475,7 @@ function tabS(){
   <div class="f" style="margin-top:12px"><b>Affiliate &amp; blog</b>
   ${inp('tag','Amazon Associates tag (e.g. kidsgift-21)',s.tag,'yourtag-21')}
   ${inp('blogUrl','Old blog link (Blogspot)',s.blogUrl)}
+  ${inp('siteUrl','Website address (used in sitemap, canonical and share tags)',s.siteUrl,'https://kidsgift.in')}
 
   <div class="note">When a tag is set, it is added to every amazon.in link automatically (products, banners and blog posts). Links of Flipkart, Meesho, Myntra and other platforms are used exactly as you paste them, so paste your final affiliate link. Short links like amzn.to cannot take a tag, so create those from SiteStripe with your tag already in them.</div>
   </div>
@@ -487,7 +488,51 @@ function tabS(){
   <div class="note">Only paste codes you trust. Use Google Analytics either here directly or inside Tag Manager, not both, or visits are counted twice. Codes load on the public site only, never in this admin.</div>
   <div class="er" id="err"></div><div><button class="b" onclick="saveS()">Save settings</button></div></div>`;
 }
-function saveS(){['siteName','tagline','topText','introText','heroSub','btnText','tag','blogUrl','gaId','gtmId','fbPixelId','headCode','bodyCode'].forEach(k=>D.settings[k]=val(k));persist();$('err').className='ok';err('Saved as draft. Use the Publish tab to make it live.')}
+function saveS(){['siteName','tagline','topText','introText','heroSub','btnText','tag','blogUrl','siteUrl','gaId','gtmId','fbPixelId','headCode','bodyCode'].forEach(k=>D.settings[k]=val(k));persist();$('err').className='ok';err('Saved as draft. Use the Publish tab to make it live.')}
+/* ---------- Redirects ---------- */
+function tabR(){
+  const r=D.redirects||[];
+  return `<div class="note"><b>301 redirects.</b> When someone (or Google) opens an old link, they are sent to the new page permanently. Use this for your old Blogger post links. One rule per line: <code>old path -> new page</code>. Example: <code>/2026/12/old-post.html -> /?p=new-slug</code>. You can paste the full old URL too. It is saved as the <code>_redirects</code> file when you publish (works on Cloudflare).</div>
+  <div class="f" style="margin-top:12px"><b>Redirect rules (${r.length})</b>
+  <textarea id="f_redir" style="min-height:260px;font-family:monospace;font-size:12.5px" placeholder="/2026/12/old-post.html -> /?p=new-slug&#10;/search/label/* -> /?blog">${esc(r.map(x=>x.from+' -> '+x.to+(x.code&&x.code!==301?' '+x.code:'')).join('\n'))}</textarea>
+  <div class="note" style="font-size:12px">New post links look like <code>/?p=your-post-slug</code>, category links like <code>/?c=category-id</code>. A * matches everything after that part. Limit: 2000 rules (100 with * ).</div>
+  <div><button class="b" onclick="saveR()">Save redirects</button></div><div class="er" id="err"></div></div>`;
+}
+function saveR(){
+  const out=[],bad=[];
+  $('f_redir').value.split('\n').forEach((l,i)=>{
+    l=l.trim();if(!l||l[0]==='#')return;
+    const m=l.match(/^(\S+)\s*(?:->|→|=>|\s)\s*(\S+)(?:\s+(30[1278]))?$/);
+    if(!m){bad.push(i+1);return}
+    const from=m[1].replace(/^https?:\/\/[^\/]+/i,''),to=m[2];
+    if(!from.startsWith('/')||!(to.startsWith('/')||/^https?:\/\//i.test(to))){bad.push(i+1);return}
+    out.push({from,to,code:+(m[3]||301)});
+  });
+  $('err').className='er';
+  if(bad.length){err('Please check line(s): '+bad.join(', ')+'. Format: /old-path -> /new-page');return}
+  if(out.length>2000||out.filter(x=>/[*:]/.test(x.from)).length>100){err('Too many rules: max 2000, and max 100 rules that contain * or :');return}
+  D.redirects=out;persist();$('err').className='ok';err('Saved '+out.length+' redirect(s) as draft. Publish to make them live.');
+}
+/* ---------- SEO files: sitemap, robots, redirects ---------- */
+const SU=()=>(D.settings.siteUrl||'https://kidsgift.in').replace(/\/+$/,'');
+function genRobots(){return `User-agent: *\nAllow: /\nDisallow: /admin.html\n\nSitemap: ${SU()}/sitemap.xml\n`}
+function genSitemap(){
+  const u=[],x=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),today=new Date().toISOString().slice(0,10);
+  const add=(p,d)=>u.push(`<url><loc>${x(SU()+p)}</loc>${d?`<lastmod>${d}</lastmod>`:''}</url>`);
+  const live=BL.posts.filter(p=>p.live!==false),act=D.products.filter(p=>p.active!==false);
+  add('/',today);
+  if(act.some(p=>p.badge||p.deal||(+p.mrp>+p.price&&+p.price>0)))add('/?deals',today);
+  if(live.length)add('/?blog',live.map(p=>p.date||'').sort().pop()||today);
+  live.forEach(p=>add('/?p='+encodeURIComponent(p.slug),p.date||today));
+  D.categories.forEach(c=>{
+    if(!act.some(p=>p.category===c.id))return;
+    add('/?c='+encodeURIComponent(c.id),today);
+    (c.subs||[]).forEach(sn=>{if(act.some(p=>p.category===c.id&&p.sub===sn))add('/?c='+encodeURIComponent(c.id)+'&s='+encodeURIComponent(sn),today)});
+  });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+u.join('\n')+'\n</urlset>\n';
+}
+function genRedirects(){return '# Generated by KidsGift admin: permanent (301) redirects for old URLs\n'+(D.redirects||[]).map(r=>`${r.from} ${r.to} ${r.code||301}`).join('\n')+'\n'}
+function dlt(n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=n;a.click()}
 /* ---------- Publish ---------- */
 function tabPub(){
   const c=cfg();
@@ -496,11 +541,12 @@ function tabPub(){
   ${inp('branch','Branch',c.branch||'main')}
   ${inp('path','Path of products.json in the repo',c.path||'products.json','public/products.json')}
   <label>Personal access token<input id="f_token" type="password" value="${esc(c.token)}" placeholder="github_pat_..."></label>
-  <div class="note">The token stays only in this browser. Create a fine-grained token for this one repo with "Contents: Read and write" permission. Publishing saves products.json, blog.json and uploaded images together.</div>
+  <div class="note">The token stays only in this browser. Create a fine-grained token for this one repo with "Contents: Read and write" permission. Publishing saves products.json, blog.json, sitemap.xml, robots.txt and the _redirects file together.</div>
   <div><button class="b" onclick="pub()">Publish to GitHub</button> <button class="b g" onclick="saveCfg();$('pmsg').innerHTML='<span class=ok>Connection saved on this device.</span>'">Save connection only</button></div>
   <div id="pmsg"></div></div>
   <h3>Other options</h3>
   <div class="f"><div><button class="b g" onclick="dl('products.json',D)">Download products.json</button> <button class="b g" onclick="dl('blog.json',BL)">Download blog.json</button></div>
+  <div><button class="b g s" onclick="dlt('sitemap.xml',genSitemap())">sitemap.xml</button> <button class="b g s" onclick="dlt('robots.txt',genRobots())">robots.txt</button> <button class="b g s" onclick="dlt('_redirects',genRedirects())">_redirects</button></div>
   <div><button class="b g" onclick="resetD()">Discard draft and reload live data</button></div></div>`;
 }
 function saveCfg(){
@@ -511,7 +557,7 @@ async function putFile(c,path,obj){
   const u=`https://api.github.com/repos/${c.repo}/contents/${path.replace(/^\/+/,'')}`,h={Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'};
   let sha;const r=await fetch(u+'?ref='+encodeURIComponent(c.branch),{headers:h});
   if(r.ok)sha=(await r.json()).sha;else if(r.status!==404)throw new Error('GitHub error '+r.status+(r.status===401?' (token is wrong or expired)':''));
-  const body={message:'Update from admin',content:btoa(unescape(encodeURIComponent(JSON.stringify(obj,null,2)+'\n'))),branch:c.branch};if(sha)body.sha=sha;
+  const body={message:'Update from admin',content:btoa(unescape(encodeURIComponent(typeof obj==='string'?obj:JSON.stringify(obj,null,2)+'\n'))),branch:c.branch};if(sha)body.sha=sha;
   const w=await fetch(u,{method:'PUT',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!w.ok)throw new Error('Publish failed: '+w.status+(w.status===403||w.status===404?' (check token permission, repo name and path)':''));
 }
@@ -523,6 +569,9 @@ async function pub(){
   try{
     await putFile(c,c.path,D);
     await putFile(c,dir+'blog.json',BL);
+    await putFile(c,dir+'sitemap.xml',genSitemap());
+    await putFile(c,dir+'robots.txt',genRobots());
+    await putFile(c,dir+'_redirects',genRedirects());
     try{localStorage.removeItem('draft');localStorage.removeItem('draftb')}catch(e){}
     $('st').textContent='';m.innerHTML='<span class="ok">Published. The site updates in 1-2 minutes.</span>';
   }catch(e){m.innerHTML='<span class="er">'+esc(e.message)+'</span>'}
