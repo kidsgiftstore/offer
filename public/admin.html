@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KidsGift Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f7;color:#111114;font:15px/1.45 Inter,system-ui,"Segoe UI",Roboto,sans-serif}
+.w{max-width:820px;margin:0 auto;background:#fff;min-height:100vh;padding-bottom:40px}
+header{background:#101014;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:18px}#st{font-size:12px;color:#ffb98f}
+.tabs{display:flex;gap:6px;padding:12px 12px 0;overflow-x:auto}
+.tabs button{border:0;background:#f5f5f7;border-radius:99px;padding:9px 16px;font-weight:600;cursor:pointer;color:#111114;white-space:nowrap}
+.tabs button.on{background:#d6336c;color:#fff}
+main{padding:14px 12px}
+h3{margin:20px 0 10px}
+.f{display:grid;gap:10px;background:#f5f5f7;border-radius:16px;padding:14px}
+label{display:grid;gap:4px;font-weight:600;font-size:13px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #dcdce6;border-radius:10px;font:inherit;background:#fff;color:#111114}
+textarea{min-height:90px}
+input[type=checkbox]{width:auto}.ck{display:flex;align-items:center;gap:8px}
+input[type=file]{padding:6px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b{border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:#d6336c;color:#fff;cursor:pointer;font-size:15px}
+.b.g{background:#e6e6ee;color:#111114}.b.r{background:#e03131}.b.s{padding:7px 12px;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #e7e7ee;border-radius:14px;padding:10px;margin-bottom:8px}
+.row .t{flex:1;min-width:0}.row .t div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{color:#5c5c66}
+.note{background:#fff0f4;border-radius:12px;padding:12px;font-size:13px}
+.ok{color:#0f9d63;font-weight:700}.er{color:#d63b3b;font-weight:700}
+.tbx{display:flex;flex-wrap:wrap;gap:6px}
+.tbx button{border:1px solid #dcdce6;background:#fff;border-radius:8px;padding:6px 11px;font-weight:700;cursor:pointer;font-size:13px}
+.fq{display:grid;gap:6px;background:#fff;border:1px solid #e7e7ee;border-radius:12px;padding:10px;margin-bottom:8px}
+.pv{background:#fff;border:1px solid #e7e7ee;border-radius:14px;padding:16px;line-height:1.7}
+.pv h2{font-size:21px;margin:18px 0 6px}.pv h3{font-size:17px;margin:14px 0 4px}.pv a{color:#d6336c}
+.pv .pn{display:flex;align-items:center;gap:8px}.pv .pn img{width:38px;height:38px;object-fit:contain;border-radius:6px;flex:none;margin:0}.pv a.bl{background:#d6336c;color:#fff;border-radius:6px;padding:3px 9px;text-decoration:none;font-size:13px;white-space:nowrap}
+.pv table{border-collapse:collapse;width:100%}.pv th,.pv td{border:1px solid #e7e7ee;padding:6px 9px;text-align:left}.pv th{background:#fff0f4}.pv .tw{overflow-x:auto}.pv h4{font-size:15px;margin:12px 0 4px}.pv hr{border:0;border-top:1px solid #e7e7ee;margin:16px 0}.pv code{background:#f5f5f7;padding:1px 5px;border-radius:5px}.pv pre{background:#f5f5f7;padding:10px;border-radius:8px;overflow:auto}.pv ul,.pv ol{padding-left:22px}
+.pv blockquote{margin:10px 0;padding:8px 12px;border-left:4px solid #e8590c;background:#fff4ec}
+.pv img{max-width:100%;border-radius:10px}.pbx{background:#fff0f4;border:1px dashed #d6336c;border-radius:10px;padding:10px;margin:10px 0;font-weight:600}
+.pv details{border:1px solid #e7e7ee;border-radius:10px;padding:8px 12px;margin:6px 0}
+.lg{position:fixed;inset:0;background:#101014;display:grid;place-items:center;padding:16px;z-index:100}
+.lgc{background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:360px;display:grid;gap:12px}
+.lgc h1{margin:0;font-size:22px}.lgc p{margin:0;color:#5c5c66;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2f80ed;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="lg" id="lg"><form class="lgc" onsubmit="login(event)" autocomplete="off">
+<h1>KidsGift Admin</h1><p>Please log in to continue.</p>
+<label>Username<input id="lu" autocomplete="username" required></label>
+<label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
+<button class="b" type="submit">Log in</button><div class="er" id="lgm" role="alert"></div>
+</form></div>
+<div class="w" style="display:none">
+<header><b>KidsGift Admin</b><span><span id="st"></span> <button class="b g s" id="lo" onclick="logout()" style="display:none;margin-left:8px">Logout</button></span></header>
+<div class="tabs" id="tabs"></div>
+<main id="m">Loading...</main>
+</div>
+<script>
+let D,BL,LIVE,LIVEB,T='p',E=-1,EC=-1,EB=-1,EP=-1,FS='',FQ=[];
+const TABS={p:'Products',c:'Categories',n:'Banners',b:'Blog',r:'Redirects',s:'Settings',pub:'Publish'};
+const PLATS=['Amazon','Flipkart','Meesho','Myntra'];
+const ICONS=['gift','cake','gamepad','book','baby','rupee','party','heart','user','star','bag','bulb'];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const inp=(k,l,v,p)=>`<label>${l}<input id="f_${k}" value="${esc(v)}" ${p?`placeholder="${esc(p)}"`:''}></label>`;
+const val=k=>$('f_'+k).value.trim();
+const err=m=>{$('err').textContent=m};
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const cfg=()=>{try{return JSON.parse(localStorage.getItem('gh')||'{}')}catch(e){return{}}};
+const G=id=>D.categories.find(c=>c.id===id)||{subs:[]};
+function persist(){try{localStorage.setItem('draft',JSON.stringify(D));localStorage.setItem('draftb',JSON.stringify(BL))}catch(e){}$('st').textContent='Unpublished changes'}
+function tab(k){T=k;E=EC=EB=EP=-1;FQ=[];IT={};SIG='';ROWS=[];Object.keys(AUTO).forEach(x=>delete AUTO[x]);draw()}
+function draw(){
+  $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="tab('${k}')">${v}</button>`).join('');
+  $('m').innerHTML={p:tabP,c:tabC,n:tabN,b:tabB,r:tabR,s:tabS,pub:tabPub}[T]();
+  if(T==='b')setTimeout(()=>scanItems(true),0);
+}
+const up=(t,l)=>`<div><input type="file" accept="image/*" onchange="upImg(this,'${t}')"><div id="up_${t}" style="font-size:12px;margin-top:4px">${l||''}</div></div>`;
+/* ---------- Products ---------- */
+const subOpts=(cid,cur)=>'<option value="">(No sub-category)</option>'+(G(cid).subs||[]).map(s=>`<option ${cur===s?'selected':''}>${esc(s)}</option>`).join('');
+function plistH(){
+  const fq=FS.toLowerCase();
+  return D.products.map((x,i)=>[x,i]).filter(([x])=>!fq||(x.title+' '+x.sub).toLowerCase().includes(fq)).map(([p,i])=>`<div class="row"><div class="t"><div><b>${esc(p.title)}</b></div><small>${esc(G(p.category).name||'')}${p.sub?' › '+esc(p.sub):''} · ${esc(p.platform||'Amazon')} · ${p.price?'₹'+esc(p.price):'no price'} · ${p.active===false?'Hidden':'Live'}${p.dummy?' · Sample':''}</small></div><button class="b s g" onclick="E=${i};draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delP(${i})">Delete</button></div>`).join('')||'<div class="note">No products found.</div>';
+}
+function tabP(){
+  const p=E>=0?D.products[E]:{active:true,category:(D.categories[0]||{}).id};
+  return `<div class="f"><b>${E>=0?'Edit product':'Add new product'}</b>
+  ${inp('title','Product name',p.title)}
+  <div class="two"><label>Category<select id="f_category" onchange="$('f_sub').innerHTML=subOpts(this.value,'')">${D.categories.map(c=>`<option value="${esc(c.id)}" ${p.category===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+  <label>Sub-category<select id="f_sub">${subOpts(p.category,p.sub)}</select></label></div>
+  <div class="two"><label>Affiliate platform<select id="f_platform" onchange="$('cw').style.display=this.value==='Custom'?'block':'none'">${PLATS.concat('Custom').map(x=>`<option ${((p.platform&&!PLATS.includes(p.platform))?'Custom':(p.platform||'Amazon'))===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <div id="cw" style="display:${p.platform&&!PLATS.includes(p.platform)?'block':'none'}">${inp('pcustom','Custom platform name',p.platform&&!PLATS.includes(p.platform)?p.platform:'','e.g. Ajio')}</div></div>
+  ${inp('link','Affiliate link (paste the final link from your affiliate program)',p.link,'https://...')}
+  <div class="note" style="font-size:12px">The "Buy on ..." button on the site shows the platform you pick here.</div>
+  ${inp('image','Product image (paste URL, or upload below)',p.image,'https://... or images/toy.jpg')}
+  ${up('image','Upload needs the GitHub repo and token saved in the Publish tab.')}
+  <div class="two">${inp('price','Offer price ₹',p.price,'499')}${inp('mrp','MRP ₹ (shows the discount)',p.mrp,'999')}</div>
+  ${inp('deal','Offer text (optional)',p.deal,'Limited time deal')}
+  <label>Badge<select id="f_badge">${['','Hot','Sale','New','Best','Offer'].map(b=>`<option value="${b}" ${p.badge===b?'selected':''}>${b||'None'}</option>`).join('')}</select></label>
+  <label class="ck"><input type="checkbox" id="f_featured" ${p.featured?'checked':''}> Show in "Today's Trending Offers" on Home</label>
+  <label class="ck"><input type="checkbox" id="f_active" ${p.active!==false?'checked':''}> Visible on site</label>
+  <div><button class="b" onclick="saveP()">Save product</button> ${E>=0?'<button class="b g" onclick="E=-1;draw()">Cancel</button>':''}</div>
+  <div class="er" id="err"></div></div>
+  <h3>Products (${D.products.length})</h3>
+  ${D.products.some(p=>p.dummy)?`<div class="note" style="margin-bottom:10px">Products marked <b>Sample</b> fill the home page sliders (5 per category) until you add real ones. Edit a sample and save it to turn it into a real product. <button class="b g s" onclick="delDummies()" style="margin-top:6px">Delete all sample products</button></div>`:''}
+  <input placeholder="Filter products..." value="${esc(FS)}" oninput="FS=this.value;$('pl').innerHTML=plistH()" style="margin-bottom:10px">
+  <div id="pl">${plistH()}</div>`;
+}
+function saveP(){
+  const o={title:val('title'),category:val('category'),sub:val('sub'),platform:(val('platform')==='Custom'?(val('pcustom')||'Store'):val('platform')),link:val('link'),image:val('image'),price:val('price'),mrp:val('mrp'),deal:val('deal'),badge:val('badge'),featured:$('f_featured').checked,active:$('f_active').checked};
+  if(!o.title||!/^https?:\/\//.test(o.link)){err('Name and affiliate link (starting with https://) are required.');return}
+  if(o.price&&o.mrp&&+o.mrp<=+o.price)o.mrp='';
+  if(E>=0){o.id=D.products[E].id;D.products[E]=o}else{o.id='p'+Date.now();D.products.unshift(o)}
+  E=-1;persist();draw();
+}
+function delDummies(){if(confirm('Delete all sample products? Your real products stay.')){D.products=D.products.filter(p=>!p.dummy);E=-1;persist();draw()}}
+function delP(i){if(confirm('Delete this product?')){D.products.splice(i,1);E=-1;persist();draw()}}
+/* ---------- Categories ---------- */
+function tabC(){
+  const c=EC>=0?D.categories[EC]:{icon:'gift',subs:[]};
+  return `<div class="f"><b>${EC>=0?'Edit category':'Add category'}</b>
+  ${inp('cname','Category name',c.name)}
+  <label>Page description (shown on the category page and in Google, about 150 characters)<textarea id="f_cdesc" style="min-height:70px">${esc(c.desc)}</textarea></label>
+  <label>Icon<select id="f_cicon">${ICONS.map(i=>`<option ${c.icon===i?'selected':''}>${i}</option>`).join('')}</select></label>
+  <label>Tag on icon (optional)<select id="f_ctag">${['','Offer','New','dot'].map(t=>`<option value="${t}" ${c.tag===t?'selected':''}>${t===''?'None':t==='dot'?'Green dot':t}</option>`).join('')}</select></label>
+  <label>Sub-categories (one per line)<textarea id="f_csubs" style="min-height:120px">${esc((c.subs||[]).join('\n'))}</textarea></label>
+  <div><button class="b" onclick="saveC()">Save category</button> ${EC>=0?'<button class="b g" onclick="EC=-1;draw()">Cancel</button>':''}</div>
+  <div class="er" id="err"></div></div>
+  <h3>Categories (${D.categories.length})</h3>
+  ${D.categories.map((c,i)=>`<div class="row"><div class="t"><div><b>${esc(c.name)}</b></div><small>${(c.subs||[]).length} sub-categories · ${D.products.filter(p=>p.category===c.id).length} products</small></div><button class="b s g" onclick="mvC(${i})">Up</button><button class="b s g" onclick="EC=${i};draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delC(${i})">Delete</button></div>`).join('')}`;
+}
+function saveC(){
+  const n=val('cname'),subs=[...new Set($('f_csubs').value.split('\n').map(x=>x.trim()).filter(Boolean))];
+  if(!n){err('Enter a category name.');return}
+  const o={name:n,desc:val('cdesc'),icon:val('cicon'),tag:val('ctag'),subs};
+  if(EC>=0){D.categories[EC]={...D.categories[EC],...o}}
+  else{const id=slug(n)||'cat'+Date.now();if(D.categories.some(c=>c.id===id)){err('A category with this name already exists.');return}D.categories.push({id,...o})}
+  EC=-1;persist();draw();
+}
+function mvC(i){if(i>0){const c=D.categories.splice(i,1)[0];D.categories.splice(i-1,0,c);persist();draw()}}
+function delC(i){
+  const c=D.categories[i],n=D.products.filter(p=>p.category===c.id).length;
+  if(n){alert(`"${c.name}" has ${n} products. Move or delete them first.`);return}
+  if(confirm('Delete this category?')){D.categories.splice(i,1);persist();draw()}
+}
+/* ---------- Banners ---------- */
+function tabN(){
+  D.banners=D.banners||[];const p=EB>=0?D.banners[EB]:{};
+  return `<div class="note">The first slide is always your brand slide. Banners added here replace the default slides. Use an image (about 800x600) or just a title.</div>
+  <div class="f" style="margin-top:12px"><b>${EB>=0?'Edit banner':'Add banner'}</b>
+  ${inp('bimage','Banner image URL (optional)',p.image)}${up('bimage')}
+  ${inp('btitle','Title (used when there is no image)',p.title)}${inp('btext','Small text',p.text)}${inp('blink','Link (Amazon or any page)',p.link,'https://www.amazon.in/...')}
+  <div><button class="b" onclick="saveN()">Save banner</button> ${EB>=0?'<button class="b g" onclick="EB=-1;draw()">Cancel</button>':''}</div><div class="er" id="err"></div></div>
+  <h3>Banners (${D.banners.length})</h3>
+  ${D.banners.map((x,i)=>`<div class="row"><div class="t"><div><b>${esc(x.title||x.image||'Banner')}</b></div><small>${esc(x.link||'')}</small></div><button class="b s g" onclick="EB=${i};draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delN(${i})">Delete</button></div>`).join('')||'<div class="note">No custom banners yet. Default slides are showing.</div>'}`;
+}
+function saveN(){
+  const o={image:val('bimage'),title:val('btitle'),text:val('btext'),link:val('blink')};
+  if(!o.image&&!o.title){err('Add an image URL or a title.');return}
+  if(!/^https?:\/\//.test(o.link)){err('Link must start with https://');return}
+  if(EB>=0)D.banners[EB]=o;else D.banners.push(o);
+  EB=-1;persist();draw();
+}
+function delN(i){if(confirm('Delete this banner?')){D.banners.splice(i,1);EB=-1;persist();draw()}}
+/* ---------- Blog ---------- */
+function md(s,O){
+  O=O||{};
+  const E=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const A=(u,t)=>O.a?O.a(u,t):`<a href="${u}">${t}</a>`;
+  const Q=x=>E(String(x)).replace(/"/g,'&quot;');
+  const plain=x=>String(x==null?'':x).replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[*_`~]/g,'').trim();
+  const norm=x=>plain(x).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+  const inl=x=>{
+    const cd=[];
+    x=x.replace(/`([^`]+)`/g,(m,c)=>{cd.push(c);return '\u0001'+(cd.length-1)+'\u0001'});
+    x=E(x)
+     .replace(/!\[([^\]]*)\]\(([^)\s"]+)\)/g,'<img src="$2" alt="$1" loading="lazy">')
+     .replace(/\[([^\]]+)\]\(([^)\s"]+)(?:\s+"[^"]*")?\)/g,(m,t,u)=>A(u,t))
+     .replace(/\*\*\*(.+?)\*\*\*/g,'<strong><em>$1</em></strong>')
+     .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+     .replace(/__(.+?)__/g,'<strong>$1</strong>')
+     .replace(/(^|[^\w*])\*(?!\s)([^*\n]+?)\*(?!\w)/g,'$1<em>$2</em>')
+     .replace(/~~(.+?)~~/g,'<del>$1</del>')
+     .replace(/(^|[\s(])(https?:\/\/[^\s<)]*[^\s<).,;:!?])/g,(m,p,u)=>p+A(u,u))
+     .replace(/\u0002/g,'<br>');
+    return x.replace(/\u0001(\d+)\u0001/g,(m,i)=>'<code>'+E(cd[i])+'</code>');
+  };
+  const L=s.replace(/\r/g,'').replace(/\t/g,'    ').split('\n'),out=[];let i=0;
+  const LI=/^(\s*)([-*+]|\d+[.)])\s+(.*)$/,HR=/^\s*([-*_])(\s*\1){2,}\s*$/,H=/^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/,SEP=/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+  const isTbl=k=>k+1<L.length&&L[k].includes('|')&&L[k+1].includes('|')&&SEP.test(L[k+1]);
+  const blk=k=>H.test(L[k])||/^```/.test(L[k])||HR.test(L[k])||LI.test(L[k])||/^\s*>/.test(L[k])||/^\{\{product:/.test(L[k])||isTbl(k);
+  const cells=r=>r.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,'|'));
+  function list(){
+    const m0=L[i].match(LI),base=m0[1].length,ord=/\d/.test(m0[2]),st=parseInt(m0[2],10),items=[];
+    while(i<L.length){
+      const m=L[i].match(LI);
+      if(!m){
+        if(!L[i].trim()){let j=i+1;while(j<L.length&&!L[j].trim())j++;if(j<L.length&&LI.test(L[j])&&L[j].match(LI)[1].length>=base){i=j;continue}break}
+        if(/^\s+\S/.test(L[i])&&items.length){items[items.length-1].t+=' '+L[i].trim();i++;continue}
+        break;
+      }
+      const ind=m[1].length;
+      if(ind<base)break;
+      if(ind===base&&/\d/.test(m[2])!==ord)break;
+      if(ind>base&&items.length){const sub=list();items[items.length-1].sub=(items[items.length-1].sub||'')+sub;continue}
+      items.push({t:m[3]});i++;
+    }
+    const tag=ord?'ol':'ul';
+    return `<${tag}${ord&&st>1?` start="${st}"`:''}>${items.map(it=>`<li>${inl(it.t)}${it.sub||''}</li>`).join('')}</${tag}>`;
+  }
+  while(i<L.length){
+    const l=L[i];let m;
+    if(!l.trim()){i++;continue}
+    if(/^```/.test(l)){const c=[];i++;while(i<L.length&&!/^```/.test(L[i]))c.push(L[i++]);i++;out.push('<pre><code>'+E(c.join('\n'))+'</code></pre>');continue}
+    if(m=l.match(H)){const n=Math.max(2,m[1].length);out.push(`<h${n}>${inl(m[2])}</h${n}>`);i++;continue}
+    if(HR.test(l)){out.push('<hr>');i++;continue}
+    if(isTbl(i)){
+      const hd=cells(L[i]),al=cells(L[i+1]).map(c=>/^:-+:$/.test(c)?'center':/-:$/.test(c)?'right':'');i+=2;
+      const rows=[];while(i<L.length&&L[i].trim()&&L[i].includes('|'))rows.push(cells(L[i++]));
+      const bc=hd.findIndex(h=>/buy|shop|purchase|link|check price|deal/i.test(plain(h)));
+      let pc=-1;
+      if(bc>=0){pc=hd.findIndex((h,k)=>k!==bc&&/gift|product|item|name|toy|kit|book/i.test(plain(h)));if(pc<0)pc=hd.findIndex((h,k)=>k!==bc&&/[\p{L}\p{N}]/u.test(plain(h)))}
+      const isP=bc>=0&&pc>=0&&pc!==bc;
+      const cell=(t,c,k,r)=>{
+        let h=inl(c||'');const st=al[k]?` style="text-align:${al[k]}"`:'';
+        if(isP&&t==='td'){
+          const it=O.item&&O.item(norm(r[pc]||''));
+          if(k===pc&&it&&it.image)h=`<span class="pn"><img src="${Q(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span>${h}</span></span>`;
+          if(k===bc){
+            if(it&&it.link){const lb=(String(c).match(/\[([^\]]+)\]\([^)]*\)/)||[])[1]||'🛒 Check price';h=A(it.link,inl(lb))}
+            h=h.replace(/<a /g,'<a class="bl" ');
+          }
+        }
+        return `<${t}${st}>${h}</${t}>`;
+      };
+      if(O.collect&&isP)rows.forEach(r=>{const nm=plain(r[pc]||'');if(nm)O.collect.push({name:nm,key:norm(nm),link:((r[bc]||'').match(/\]\(([^)\s]+)\)/)||[])[1]||''})});
+      out.push(`<div class="tw"><table><thead><tr>${hd.map((c,k)=>cell('th',c,k,[])).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+hd.map((_,k)=>cell('td',r[k],k,r)).join('')+'</tr>').join('')}</tbody></table></div>`);
+      continue;
+    }
+    if(m=l.match(/^\{\{product:([\w-]+)\}\}\s*$/)){out.push(O.p?O.p(m[1]):'');i++;continue}
+    if(/^\s*>/.test(l)){const t=[];while(i<L.length&&/^\s*>/.test(L[i]))t.push(L[i++].replace(/^\s*>\s?/,''));out.push('<blockquote>'+md(t.join('\n'),O)+'</blockquote>');continue}
+    if(LI.test(l)){out.push(list());continue}
+    const t=[L[i++]];while(i<L.length&&L[i].trim()&&!blk(i))t.push(L[i++]);
+    out.push('<p>'+inl(t.map(x=>x.replace(/\s{2,}$/,'\u0002').trim()).join(' '))+'</p>');
+  }
+  return out.join('');
+}
+function faqFromBody(b){
+  const L=b.replace(/\r/g,'').split('\n');let s=-1,lv=0;
+  for(let i=0;i<L.length;i++){const m=L[i].match(/^(#{2,4})\s+(.*)/);if(m&&/faq|frequently asked/i.test(m[2])){s=i;lv=m[1].length;break}}
+  if(s<0)return[];
+  const out=[];let q=null;
+  const st=x=>x.replace(/\*\*|__|`/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*(.+?)\*/g,'$1').replace(/^\s*[-*]\s+/,'').trim();
+  for(let i=s+1;i<L.length;i++){
+    const l=L[i],h=l.match(/^(#{2,6})\s+(.*)/);
+    if(h){if(h[1].length<=lv)break;if(q)out.push(q);q={q:st(h[2]).replace(/^(Q\d*[.:)]\s*|\d+[.)]\s*)/i,''),a:''};continue}
+    let m=l.match(/^\s*(?:\d+[.)]\s*)?\*\*(.+?\?)\*\*\s*(.*)$/);
+    if(m){if(q)out.push(q);q={q:st(m[1]),a:st(m[2])};continue}
+    m=l.match(/^\s*Q\d*[.:)]\s*(.+)$/i);if(m){if(q)out.push(q);q={q:st(m[1]),a:''};continue}
+    m=l.match(/^\s*A\d*[.:)]\s*(.*)$/i);if(m&&q){q.a=(q.a+' '+st(m[1])).trim();continue}
+    if(q&&l.trim())q.a=(q.a+' '+st(l)).trim();
+  }
+  if(q)out.push(q);
+  return out.filter(x=>x.q&&x.a).slice(0,10);
+}
+function h2m(html){
+  const d=new DOMParser().parseFromString(html,'text/html');
+  d.querySelectorAll('script,style,svg,button,meta,link,title').forEach(e=>e.remove());
+  const wrap=(s,m)=>{if(!s.trim())return s;const a=s.match(/^\s*/)[0],b=s.match(/\s*$/)[0];return a+m+s.trim()+m+b};
+  const tx=n=>n.nodeType===3?n.nodeValue.replace(/\s+/g,' '):n.nodeType===1?el(n):'';
+  const kids=n=>[...n.childNodes].map(tx).join('');
+  const lst=(n,ind)=>{
+    const ord=n.tagName==='OL';let k=0;
+    return [...n.children].filter(c=>c.tagName==='LI').map(c=>{
+      k++;let own='',sub='';
+      [...c.childNodes].forEach(ch=>{if(ch.nodeType===1&&/^(UL|OL)$/.test(ch.tagName))sub+=lst(ch,ind+1);else own+=tx(ch)});
+      return '    '.repeat(ind)+(ord?k+'. ':'- ')+own.replace(/\n+/g,' ').trim()+'\n'+sub;
+    }).join('');
+  };
+  const el=n=>{
+    const t=n.tagName;
+    if((t==='B'||t==='STRONG')&&/normal/.test((n.style&&n.style.fontWeight)||''))return kids(n);
+    if(t==='P'&&/mso-list/i.test(n.getAttribute('style')||'')){
+      const lv=+((n.getAttribute('style').match(/level(\d+)/i)||[])[1]||1);
+      const mk=[...n.querySelectorAll('span')].find(x=>/mso-list:\s*Ignore/i.test(x.getAttribute('style')||''));
+      const ord=mk?/^\s*(\d+|[a-z]|[ivx]+)[.)]/i.test(mk.textContent):false;
+      if(mk)mk.remove();
+      return '\n'+'    '.repeat(lv-1)+(ord?'1. ':'- ')+kids(n).replace(/\n+/g,' ').trim()+'\n';
+    }
+    if(/^H[1-6]$/.test(t))return '\n\n'+'#'.repeat(+t[1])+' '+kids(n).replace(/\n+/g,' ').trim()+'\n\n';
+    if(t==='P')return '\n\n'+kids(n).trim()+'\n\n';
+    if(t==='BR')return '\n';
+    if(t==='STRONG'||t==='B')return wrap(kids(n),'**');
+    if(t==='EM'||t==='I')return wrap(kids(n),'*');
+    if(t==='DEL'||t==='S')return wrap(kids(n),'~~');
+    if(t==='A'){const h=n.getAttribute('href'),k=kids(n);return h&&k.trim()?`[${k.trim()}](${h})`:k}
+    if(t==='IMG'){const s=n.getAttribute('src');return s?`![${n.getAttribute('alt')||''}](${s})`:''}
+    if(t==='PRE')return '\n\n```\n'+n.textContent.replace(/\n+$/,'')+'\n```\n\n';
+    if(t==='CODE')return '`'+n.textContent+'`';
+    if(t==='UL'||t==='OL')return '\n\n'+lst(n,0)+'\n';
+    if(t==='BLOCKQUOTE')return '\n\n'+kids(n).trim().split('\n').map(l=>'> '+l).join('\n')+'\n\n';
+    if(t==='HR')return '\n\n---\n\n';
+    if(t==='TABLE'){
+      const rows=[...n.querySelectorAll('tr')].map(r=>[...r.children].map(c=>kids(c).trim().replace(/\|/g,'\\|').replace(/\n+/g,' ')));
+      if(!rows.length)return '';
+      const w=Math.max(...rows.map(r=>r.length)),f=r=>'| '+Array.from({length:w},(_,i)=>r[i]||'').join(' | ')+' |';
+      return '\n\n'+f(rows[0])+'\n'+f(Array(w).fill('---'))+'\n'+rows.slice(1).map(f).join('\n')+'\n\n';
+    }
+    if(t==='DIV'||t==='SECTION'||t==='ARTICLE'||t==='LI')return '\n'+kids(n)+'\n';
+    const k=kids(n),fw=parseInt(n.style&&n.style.fontWeight,10)||(n.style&&n.style.fontWeight==='bold'?700:0),it=n.style&&n.style.fontStyle==='italic';
+    if(t==='SPAN'&&k.trim()){let r=k;if(fw>=600)r=wrap(r,'**');if(it)r=wrap(r,'*');return r}
+    return k;
+  };
+  return kids(d.body).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
+}
+
+const pph=id=>{const p=D.products.find(x=>x.id===id);return '<div class="pbx">Product card: '+esc(p?p.title:'(not found)')+'</div>'};
+const mdA=s=>md(s,{p:pph,item:k=>IT[k]});
+const ilOpts=()=>[['Home','/'],['Deals','/deals'],['All blog posts','/blog'],['All categories','/category']].concat(D.categories.map(c=>[c.name+' (category)','/category/'+c.id])).concat(BL.posts.filter((x,k)=>k!==EP&&x.slug).map(x=>[x.title,'/blog/'+x.slug])).map(([t,u])=>`<option value="${esc(JSON.stringify([t,u]))}">${esc(t)}</option>`).join('');
+const AUTO={};
+function setAuto(id,v){const el=$(id);if(!el||!v)return false;if(!el.value.trim()||el.value===AUTO[id]){el.value=v;AUTO[id]=v;return true}return false}
+/* tab-separated text (plain paste from Word) -> markdown tables */
+function fixTabs(){
+  const t=$('f_body');if(!t)return 0;
+  const L=t.value.split('\n'),out=[];let i=0,n=0;
+  const cols=l=>l.includes('\t')?l.replace(/\s+$/,'').split('\t').map(c=>c.trim()):null;
+  while(i<L.length){
+    const c=cols(L[i]);
+    if(c&&c.length>=2){
+      let j=i;const rows=[];
+      while(j<L.length){const cc=cols(L[j]);if(cc&&cc.length>=2&&(j===i||cc.length<=c.length)){while(cc.length<c.length)cc.push('');rows.push(cc);j++}else break}
+      if(rows.length>=2){
+        const f=r=>'| '+r.map(x=>x.replace(/\|/g,'\\|')).join(' | ')+' |';
+        if(out.length&&out[out.length-1].trim())out.push('');
+        out.push(f(rows[0]),f(rows[0].map(()=>'---')),...rows.slice(1).map(f),'');n++;i=j;continue;
+      }
+    }
+    out.push(L[i]);i++;
+  }
+  if(n)t.value=out.join('\n');
+  return n;
+}
+function autoImport(){
+  const t=$('f_body');if(!t)return[];let v=t.value;const notes=[];
+  v=v.replace(/^[ \t]*\d+[ \t]*\/[ \t]*\d+[ \t]*$/gm,'');
+  const tn=fixTabs();if(tn){notes.push(tn+' table(s) rebuilt from tab-separated text.');v=t.value}
+  let L=v.split('\n');
+  const si=L.findIndex(l=>/^#{1,6}\s+.*seo details/i.test(l));
+  if(si>=0){
+    let e=si+1;while(e<L.length&&!/^#{1,6}\s/.test(L[e]))e++;
+    const sec=L.slice(si+1,e).join('\n');
+    const g=re=>{const m=sec.match(re);return m?m[1].replace(/[*_`]/g,'').trim():''};
+    const mt=g(/meta title\W*[:\-–]\s*(.+)/i),dd=g(/meta description\W*[:\-–]\s*(.+)/i),sg=g(/(?:url )?slug\W*[:\-–]\s*(.+)/i);
+    setAuto('f_bmt',mt);setAuto('f_bdesc',dd);setAuto('f_bslug',slug(sg));
+    L.splice(si,e-si);notes.push('SEO details moved to their fields (SEO title, description, slug).');
+  }
+  v=L.join('\n').replace(/^[ \t]*(?:[-*]\s+)?[*_#]*[ \t]*meta description[*_]*[ \t]*[:\-–][ \t]*[*_]*(.+?)[*_]*[ \t]*$/im,(m0,d)=>{if(setAuto('f_bdesc',d.trim()))notes.push('Meta description filled.');return''});
+  v=v.replace(/^[ \t]*(?:[-*]\s+)?[*_#]*[ \t]*(?:url )?slug[*_]*[ \t]*[:\-–][ \t]*[*_`\/]*(.+?)[*_`]*[ \t]*$/im,(m0,d)=>{if(setAuto('f_bslug',slug(d)))notes.push('URL slug filled.');return''});
+  L=v.split('\n');
+  for(let k=0;k<Math.min(L.length,15);k++){
+    const m=L[k].match(/^# +([^\t|]+?)\s*$/);
+    if(m){if(setAuto('f_btitle',m[1].replace(/[*_`]/g,'').trim()))notes.push('H1 moved to the Title field.');else notes.push('H1 line removed from body (the Title is the page H1).');L.splice(k,1);break}
+  }
+  v=L.join('\n').replace(/^\s+/,'').replace(/\s+$/,'')+'\n';
+  if(v!==t.value)t.value=v;
+  return notes;
+}
+/* ----- products found in tables ----- */
+let IT={},ROWS=[],SIG='';
+function itemsFrom(b){const col=[];md(b,{collect:col,p:()=>''});const seen={},rows=[];col.forEach(c=>{if(!seen[c.key]){seen[c.key]=1;rows.push(c)}});return rows}
+function syncItems(){ROWS.forEach((r,k)=>{const a=$('f_ti'+k),b=$('f_tl'+k);if(a&&b&&IT[r.key]){IT[r.key].image=a.value.trim();IT[r.key].link=b.value.trim()}})}
+function scanItems(force){
+  const t=$('f_body');if(!t)return;
+  fixTabs();
+  syncItems();
+  const rows=itemsFrom(t.value);
+  rows.forEach(r=>{if(!IT[r.key])IT[r.key]={name:r.name,image:'',link:r.link}});
+  const sig=rows.map(r=>r.key).join('|');
+  if(!force&&sig===SIG)return;
+  ROWS=rows;SIG=sig;drawItems();
+}
+function drawItems(){
+  const e=$('tprods');if(!e)return;
+  e.innerHTML=ROWS.length?`<b>Products found in tables (${ROWS.length})</b><div class="note">Add an image URL and your affiliate link for each product. The image shows beside the product name in the table, and the link becomes its Buy button.</div>`+ROWS.map((r,k)=>`<div class="fq"><b>${esc(r.name)}</b><div class="two"><input id="f_ti${k}" value="${esc(IT[r.key].image)}" placeholder="Image URL"><input id="f_tl${k}" value="${esc(IT[r.key].link)}" placeholder="Affiliate link"></div><div><input type="file" accept="image/*" onchange="upImg(this,'ti${k}')"><div id="up_ti${k}" style="font-size:12px;margin-top:4px"></div></div></div>`).join(''):'<div class="note">No product tables found yet. A table that has a product-name column and a "Buy" column is detected automatically.</div>';
+}
+document.addEventListener('paste',e=>{
+  const t=e.target;if(!t||t.id!=='f_body')return;
+  const cd=e.clipboardData,html=cd?cd.getData('text/html'):'',txt=cd?cd.getData('text/plain'):'';
+  const note=n=>{const x=$('pnote');if(x)x.textContent=n.join(' ')};
+  const struct=/<(h[1-6]|table|ul|ol|li)[\s>]/i.test(html||''),mdTxt=/^#{1,6} +\S/m.test(txt)||/^\|.+\|\s*$/m.test(txt);
+  if(html&&(struct||(!mdTxt&&/<(strong|b|blockquote)[\s>]/i.test(html)))){
+    e.preventDefault();
+    const m=h2m(html),a=t.selectionStart,b=t.selectionEnd;
+    t.value=t.value.slice(0,a)+m+t.value.slice(b);t.selectionStart=t.selectionEnd=a+m.length;
+    setTimeout(()=>{note(['Pasted with formatting kept (headings, lists, tables).'].concat(autoImport()));scanItems()},0);
+  }else setTimeout(()=>{note(autoImport());scanItems()},0);
+});
+function seoCheck(){
+  const t=val('btitle'),dsc=val('bdesc'),b=$('f_body').value;
+  const cnt=re=>(b.match(re)||[]).length;
+  const words=b.replace(/[#>*_`|\-]/g,' ').split(/\s+/).filter(Boolean).length;
+  const links=[...b.matchAll(/\[[^\]]+\]\(([^)\s]+)\)/g)].map(m=>m[1]);
+  const aff=links.filter(u=>/amazon\.|amzn\.|flipkart\.|fkrt\.|meesho\.|myntra\./i.test(u)).length+cnt(/\{\{product:/g);
+  const internal=links.filter(u=>!/^https?:/i.test(u)||/kidsgift\.in/i.test(u)).length;
+  const long=b.split(/\n\s*\n/).filter(p=>!/^\s*(#|[-*>|]|\d+[.)]|```|\{\{)/.test(p)&&p.split(/\s+/).length>140).length;
+  const faqN=FQ.filter(x=>x.q.trim()&&x.a.trim()).length||faqFromBody(b).length;
+  const row=(ok,x)=>`<div>${ok?'✅':'⚠️'} ${x}</div>`;
+  return row(t.length>=30&&t.length<=65,`Title (H1): ${t.length} characters (best 30-65)`)+row(dsc.length>=100&&dsc.length<=160,`Meta description: ${dsc.length} characters (best 100-160)`)+row(words>=800,`Words: ${words} (800+ is good)`)+row(cnt(/^##\s/gm)>=3,`H2: ${cnt(/^##\s/gm)}, H3: ${cnt(/^###\s/gm)}, H4: ${cnt(/^####\s/gm)}`)+row(internal>=6,`Internal links: ${internal} (aim for 6-7)`)+row(aff>=1,`Affiliate links / product cards: ${aff}`)+row(faqN>=3,`FAQ items: ${faqN}`)+row(!long,long?`${long} very long paragraph(s) over 140 words`:'Paragraph length looks fine');
+}
+const fqH=()=>FQ.map((f,i)=>`<div class="fq"><input id="fq_q${i}" value="${esc(f.q)}" placeholder="Question"><textarea id="fq_a${i}" placeholder="Answer" style="min-height:60px">${esc(f.a)}</textarea><div><button class="b s r" onclick="delFq(${i})">Remove</button></div></div>`).join('');
+const syncFq=()=>{FQ=FQ.map((f,i)=>({q:$('fq_q'+i).value,a:$('fq_a'+i).value}))};
+function addFq(){syncFq();FQ.push({q:'',a:''});$('fqs').innerHTML=fqH()}
+function delFq(i){syncFq();FQ.splice(i,1);$('fqs').innerHTML=fqH()}
+function editB(i){EP=i;FQ=JSON.parse(JSON.stringify(BL.posts[i].faq||[]));IT=JSON.parse(JSON.stringify(BL.posts[i].items||{}));SIG='';draw();scrollTo(0,0)}
+function tabB(){
+  const p=EP>=0?BL.posts[EP]:{live:true};
+  return `<div class="note"><b>Paste your Claude article directly (even with SEO details and tables).</b> Headings (H2, H3, H4), bullets, numbered lists, tables, bold, links and FAQ keep the same structure. The first <b># heading</b> moves to the Title (H1), and "Meta description:" and "Slug:" lines fill their boxes. If the FAQ is in the article, Google FAQ schema is created automatically. Use Preview to see the final post and an SEO check.</div>
+  <div class="f" style="margin-top:12px"><b>${EP>=0?'Edit post':'New post'}</b>
+  ${inp('btitle','Title (H1)',p.title)}
+  <div class="two">${inp('bslug','URL slug (auto if empty)',p.slug,'best-return-gifts')}${inp('btag','Category tag',p.tag,'Gift Guide')}</div>
+  ${inp('bimg','Cover image (URL, or upload below)',p.image)}${up('bimg')}
+  ${inp('bdesc','Short description (about 150 characters, used for Google)',p.desc)}
+  ${inp('bmt','SEO title for Google (optional, defaults to the Title)',p.mtitle)}
+  <div class="tbx"><button onclick="ins('h2')">H2</button><button onclick="ins('h3')">H3</button><button onclick="ins('b')"><b>B</b></button><button onclick="ins('i')"><i>I</i></button><button onclick="ins('a')">Link</button><button onclick="ins('ul')">• Bullets</button><button onclick="ins('ol')">1. Numbered</button><button onclick="ins('q')">Quote</button><button onclick="ins('img')">Image</button></div>
+  <textarea id="f_body" onchange="scanItems()" style="min-height:340px" placeholder="Paste your full article here (from Claude: use its Copy button, or select and copy the text).">${esc(p.body)}</textarea><div id="pnote" class="ok" style="font-size:12.5px"></div>
+  <div id="tprods" style="display:grid;gap:8px"></div><div><button class="b g s" onclick="autoImport();scanItems(true)">Detect products from tables</button></div>
+  <div class="two"><select id="f_il">${ilOpts()}</select><button class="b g s" onclick="ins('il')">Insert internal link</button></div>
+  <div class="two"><select id="f_pp">${D.products.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select><button class="b g s" onclick="ins('p')">Insert product card</button></div>
+  <b>FAQ</b><div id="fqs">${fqH()}</div><div><button class="b g s" onclick="addFq()">+ Add question</button></div>
+  <label class="ck"><input type="checkbox" id="f_blive" ${p.live!==false?'checked':''}> Live (visible on site)</label>
+  <div><button class="b" onclick="saveB()">Save post</button> <button class="b g" onclick="prevB()">Preview</button> ${EP>=0?'<button class="b g" onclick="EP=-1;FQ=[];IT={};SIG=0;draw()">Cancel</button>':''}</div>
+  <div class="er" id="err"></div><div id="bprev"></div></div>
+  <h3>Posts (${BL.posts.length})</h3>
+  ${BL.posts.map((x,i)=>`<div class="row"><div class="t"><div><b>${esc(x.title)}</b></div><small>${esc(x.tag||'')} · ${x.live===false?'Draft':'Live'} · ${esc(x.date||'')}</small></div><button class="b s g" onclick="editB(${i})">Edit</button><button class="b s r" onclick="delB(${i})">Delete</button></div>`).join('')||'<div class="note">No posts yet.</div>'}`;
+}
+function ins(k){
+  const t=$('f_body'),a=t.selectionStart,b=t.selectionEnd,s=t.value.slice(a,b);let r;
+  const Lp=p=>s.split('\n').map((l,i)=>(typeof p==='function'?p(i):p)+l).join('\n');
+  if(k==='h2')r='\n## '+(s||'Heading')+'\n';
+  else if(k==='h3')r='\n### '+(s||'Sub heading')+'\n';
+  else if(k==='b')r='**'+(s||'bold text')+'**';
+  else if(k==='i')r='*'+(s||'italic text')+'*';
+  else if(k==='a'){const u=prompt('Link URL (https://...)');if(!u)return;r='['+(s||'link text')+']('+u+')'}
+  else if(k==='ul')r='\n'+(s?Lp('- '):'- Point one\n- Point two\n- Point three')+'\n';
+  else if(k==='ol')r='\n'+(s?Lp(i=>(i+1)+'. '):'1. Step one\n2. Step two\n3. Step three')+'\n';
+  else if(k==='q')r='\n> '+(s||'Tip or quote')+'\n';
+  else if(k==='img'){const u=prompt('Image URL (or images/photo.jpg)');if(!u)return;r='\n!['+(s||'Image description')+']('+u+')\n'}
+  else if(k==='il'){const v=$('f_il').value;if(!v)return;const [tt,uu]=JSON.parse(v);r='['+(s||tt)+']('+uu+')'}
+  else if(k==='p'){const id=$('f_pp').value;if(!id)return;r='\n{{product:'+id+'}}\n'}
+  t.value=t.value.slice(0,a)+r+t.value.slice(b);t.focus();t.selectionStart=t.selectionEnd=a+r.length;
+}
+function prevB(){
+  syncFq();autoImport();scanItems();
+  const f=FQ.filter(x=>x.q.trim()&&x.a.trim());
+  $('bprev').innerHTML='<h3>Preview</h3><div class="note" style="margin-bottom:10px;line-height:1.8"><b>SEO check</b>'+seoCheck()+'</div><div class="pv"><h1 style="font-size:26px;margin:0 0 8px">'+esc(val('btitle'))+'</h1>'+mdA($('f_body').value)+(f.length?'<h2>Frequently Asked Questions</h2>'+f.map(x=>`<details><summary><b>${esc(x.q)}</b></summary><p>${esc(x.a)}</p></details>`).join(''):'')+'</div>';
+}
+function saveB(){
+  syncFq();autoImport();scanItems();
+  const title=val('btitle'),body=$('f_body').value.trim();
+  if(!title||!body){err('Title and body are required.');return}
+  let sl=slug(val('bslug')||title)||'post-'+Date.now();
+  const base=sl;let n=2;while(BL.posts.some((x,i)=>x.slug===sl&&i!==EP))sl=base+'-'+n++;
+  const old=EP>=0?BL.posts[EP]:{};
+  const o={slug:sl,title,tag:val('btag')||'Gift Guide',image:val('bimg'),desc:val('bdesc'),date:old.date||new Date().toISOString().slice(0,10),live:$('f_blive').checked,body,mtitle:val('bmt'),items:Object.fromEntries(ROWS.map(r=>[r.key,{name:r.name,image:(IT[r.key]||{}).image||'',link:(IT[r.key]||{}).link||''}])),faq:FQ.filter(x=>x.q.trim()&&x.a.trim())};
+  if(EP>=0)BL.posts[EP]=o;else BL.posts.unshift(o);
+  EP=-1;FQ=[];IT={};SIG='';ROWS=[];persist();draw();
+}
+function delB(i){if(confirm('Delete this post?')){BL.posts.splice(i,1);EP=-1;persist();draw()}}
+/* ---------- Settings ---------- */
+function tabS(){
+  const s=D.settings;
+  return `<div class="f"><b>Header &amp; hero</b>
+  ${inp('siteName','Site name',s.siteName,'KidsGift.in')}${inp('tagline','Tagline under logo',s.tagline)}${inp('topText','Top bar text (wrap words in *stars* to highlight)',s.topText)}
+  ${inp('introText','Hero small text',s.introText)}${inp('heroSub','Hero sub-text',s.heroSub)}${inp('btnText','Hero button text',s.btnText)}</div>
+  <div class="f" style="margin-top:12px"><b>Affiliate &amp; blog</b>
+  ${inp('tag','Amazon Associates tag (e.g. kidsgift-21)',s.tag,'yourtag-21')}
+  ${inp('blogUrl','Old blog link (Blogspot)',s.blogUrl)}
+  ${inp('siteUrl','Website address (used in sitemap, canonical and share tags)',s.siteUrl,'https://kidsgift.in')}
+
+  <div class="note">When a tag is set, it is added to every amazon.in link automatically (products, banners and blog posts). Links of Flipkart, Meesho, Myntra and other platforms are used exactly as you paste them, so paste your final affiliate link. Short links like amzn.to cannot take a tag, so create those from SiteStripe with your tag already in them.</div>
+  </div>
+  <div class="f" style="margin-top:12px"><b>Tracking &amp; tags</b>
+  ${inp('subscribeUrl','Subscribe button link (Google Form, Mailchimp page, WhatsApp channel, Telegram...)',s.subscribeUrl,'https://...')}
+  ${inp('gaId','Google Analytics 4 ID',s.gaId,'G-XXXXXXXXXX')}
+  ${inp('gtmId','Google Tag Manager ID',s.gtmId,'GTM-XXXXXXX')}
+  ${inp('fbPixelId','Meta (Facebook) Pixel ID',s.fbPixelId,'1234567890123456')}
+  <label>Custom code in head (Clarity, Pinterest, TikTok, Hotjar etc.)<textarea id="f_headCode" style="min-height:110px;font-family:monospace;font-size:12.5px" placeholder="&lt;script&gt;...&lt;&#47;script&gt;">${esc(s.headCode)}</textarea></label>
+  <label>Custom code at end of body (optional)<textarea id="f_bodyCode" style="min-height:80px;font-family:monospace;font-size:12.5px" placeholder="&lt;script&gt;...&lt;&#47;script&gt;">${esc(s.bodyCode)}</textarea></label>
+  <div class="note">Only paste codes you trust. Use Google Analytics either here directly or inside Tag Manager, not both, or visits are counted twice. Codes load on the public site only, never in this admin.</div>
+  <div class="er" id="err"></div><div><button class="b" onclick="saveS()">Save settings</button></div></div>`;
+}
+function saveS(){['siteName','tagline','topText','introText','heroSub','btnText','tag','blogUrl','siteUrl','subscribeUrl','gaId','gtmId','fbPixelId','headCode','bodyCode'].forEach(k=>D.settings[k]=val(k));persist();$('err').className='ok';err('Saved as draft. Use the Publish tab to make it live.')}
+/* ---------- Redirects ---------- */
+function tabR(){
+  const r=D.redirects||[];
+  return `<div class="note"><b>301 redirects.</b> When someone (or Google) opens an old link, they are sent to the new page permanently. Use this for your old Blogger post links. One rule per line: <code>old path -> new page</code>. Example: <code>/2026/12/old-post.html -> /blog/new-slug</code>. You can paste the full old URL too. It is saved as the <code>_redirects</code> file when you publish (works on Cloudflare).</div>
+  <div class="f" style="margin-top:12px"><b>Redirect rules (${r.length})</b>
+  <textarea id="f_redir" style="min-height:260px;font-family:monospace;font-size:12.5px" placeholder="/2026/12/old-post.html -> /blog/new-slug&#10;/search/label/* -> /?blog">${esc(r.map(x=>x.from+' -> '+x.to+(x.code&&x.code!==301?' '+x.code:'')).join('\n'))}</textarea>
+  <div class="note" style="font-size:12px">New post links look like <code>/blog/your-post-slug</code>, category links like <code>/category/category-id</code>. A * matches everything after that part. Limit: 2000 rules (100 with * ).</div>
+  <div><button class="b" onclick="saveR()">Save redirects</button></div><div class="er" id="err"></div></div>`;
+}
+function saveR(){
+  const out=[],bad=[];
+  $('f_redir').value.split('\n').forEach((l,i)=>{
+    l=l.trim();if(!l||l[0]==='#')return;
+    const m=l.match(/^(\S+)\s*(?:->|→|=>|\s)\s*(\S+)(?:\s+(30[1278]))?$/);
+    if(!m){bad.push(i+1);return}
+    const from=m[1].replace(/^https?:\/\/[^\/]+/i,''),to=m[2];
+    if(!from.startsWith('/')||!(to.startsWith('/')||/^https?:\/\//i.test(to))){bad.push(i+1);return}
+    out.push({from,to,code:+(m[3]||301)});
+  });
+  $('err').className='er';
+  if(bad.length){err('Please check line(s): '+bad.join(', ')+'. Format: /old-path -> /new-page');return}
+  if(out.length>2000||out.filter(x=>/[*:]/.test(x.from)).length>100){err('Too many rules: max 2000, and max 100 rules that contain * or :');return}
+  D.redirects=out;persist();$('err').className='ok';err('Saved '+out.length+' redirect(s) as draft. Publish to make them live.');
+}
+/* ---------- SEO files: sitemap, robots, redirects ---------- */
+const SU=()=>(D.settings.siteUrl||'https://kidsgift.in').replace(/\/+$/,'');
+function genRobots(){return `User-agent: *\nAllow: /\nDisallow: /admin.html\n\nSitemap: ${SU()}/sitemap.xml\n`}
+function genSitemap(){
+  const u=[],x=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),today=new Date().toISOString().slice(0,10);
+  const sg=s=>String(s).toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const add=(p,d)=>u.push(`<url><loc>${x(SU()+p)}</loc>${d?`<lastmod>${d}</lastmod>`:''}</url>`);
+  const live=BL.posts.filter(p=>p.live!==false),act=D.products.filter(p=>p.active!==false&&!p.dummy);
+  add('/',today);add('/category',today);
+  if(act.some(p=>p.badge||p.deal||(+p.mrp>+p.price&&+p.price>0)))add('/deals',today);
+  if(live.length)add('/blog',live.map(p=>p.date||'').sort().pop()||today);
+  live.forEach(p=>add('/blog/'+encodeURIComponent(p.slug),p.date||today));
+  D.categories.forEach(c=>{
+    if(!act.some(p=>p.category===c.id))return;
+    add('/category/'+encodeURIComponent(c.id),today);
+    (c.subs||[]).forEach(sn=>{if(act.some(p=>p.category===c.id&&p.sub===sn))add('/category/'+encodeURIComponent(c.id)+'/'+sg(sn),today)});
+  });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+u.join('\n')+'\n</urlset>\n';
+}
+function genRedirects(){return '# Generated by KidsGift admin: permanent (301) redirects for old URLs\n'+(D.redirects||[]).map(r=>`${r.from} ${r.to} ${r.code||301}`).join('\n')+'\n'}
+function dlt(n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=n;a.click()}
+/* ---------- Publish ---------- */
+function tabPub(){
+  const c=cfg();
+  return `<div class="f"><b>Connect to GitHub</b>
+  ${inp('repo','Repository (username/repo)',c.repo,'rahul/kidsgift')}
+  ${inp('branch','Branch',c.branch||'main')}
+  ${inp('path','Path of products.json in the repo',c.path||'products.json','public/products.json')}
+  <label>Personal access token<input id="f_token" type="password" value="${esc(c.token)}" placeholder="github_pat_..."></label>
+  <div class="note">The token stays only in this browser. Create a fine-grained token for this one repo with "Contents: Read and write" permission. Publishing saves products.json, blog.json, sitemap.xml, robots.txt and the _redirects file together.</div>
+  <div><button class="b" onclick="pub()">Publish to GitHub</button> <button class="b g" onclick="saveCfg();$('pmsg').innerHTML='<span class=ok>Connection saved on this device.</span>'">Save connection only</button></div>
+  <div id="pmsg"></div></div>
+  <h3>Other options</h3>
+  <div class="f"><div><button class="b g" onclick="dl('products.json',D)">Download products.json</button> <button class="b g" onclick="dl('blog.json',BL)">Download blog.json</button></div>
+  <div><button class="b g s" onclick="dlt('sitemap.xml',genSitemap())">sitemap.xml</button> <button class="b g s" onclick="dlt('robots.txt',genRobots())">robots.txt</button> <button class="b g s" onclick="dlt('_redirects',genRedirects())">_redirects</button></div>
+  <div><button class="b g" onclick="resetD()">Discard draft and reload live data</button></div></div>`;
+}
+function saveCfg(){
+  const c={repo:val('repo'),branch:val('branch')||'main',path:val('path')||'products.json',token:$('f_token').value.trim()};
+  try{localStorage.setItem('gh',JSON.stringify(c))}catch(e){}return c;
+}
+async function putFile(c,path,obj){
+  const u=`https://api.github.com/repos/${c.repo}/contents/${path.replace(/^\/+/,'')}`,h={Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'};
+  let sha;const r=await fetch(u+'?ref='+encodeURIComponent(c.branch),{headers:h});
+  if(r.ok)sha=(await r.json()).sha;else if(r.status!==404)throw new Error('GitHub error '+r.status+(r.status===401?' (token is wrong or expired)':''));
+  const body={message:'Update from admin',content:btoa(unescape(encodeURIComponent(typeof obj==='string'?obj:JSON.stringify(obj,null,2)+'\n'))),branch:c.branch};if(sha)body.sha=sha;
+  const w=await fetch(u,{method:'PUT',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!w.ok)throw new Error('Publish failed: '+w.status+(w.status===403||w.status===404?' (check token permission, repo name and path)':''));
+}
+async function pub(){
+  const c=saveCfg(),m=$('pmsg');
+  if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)||!c.token){m.innerHTML='<span class="er">Enter the repo (username/repo) and the token.</span>';return}
+  m.textContent='Publishing...';
+  const dir=c.path.replace(/[^/]*$/,'');
+  try{
+    await putFile(c,c.path,D);
+    await putFile(c,dir+'blog.json',BL);
+    await putFile(c,dir+'sitemap.xml',genSitemap());
+    await putFile(c,dir+'robots.txt',genRobots());
+    await putFile(c,dir+'_redirects',genRedirects());
+    try{localStorage.removeItem('draft');localStorage.removeItem('draftb')}catch(e){}
+    $('st').textContent='';m.innerHTML='<span class="ok">Published. The site updates in 1-2 minutes.</span>';
+  }catch(e){m.innerHTML='<span class="er">'+esc(e.message)+'</span>'}
+}
+async function upImg(el,t){
+  const f=el.files[0];if(!f)return;const c=cfg(),st=$('up_'+t);
+  if(!c.repo||!c.token){st.innerHTML='<span class="er">First save the repo and token in the Publish tab (Save connection only).</span>';return}
+  st.textContent='Uploading...';
+  try{
+    const b64=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.85).split(',')[1])};im.onerror=()=>rej(new Error('Could not read this image'));im.src=URL.createObjectURL(f)});
+    const dir=(c.path||'products.json').replace(/[^/]*$/,''),name='images/'+Date.now()+'-'+(slug(f.name.replace(/\.[^.]+$/,''))||'img')+'.jpg';
+    const r=await fetch(`https://api.github.com/repos/${c.repo}/contents/${dir}${name}`,{method:'PUT',headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:'Upload image',content:b64,branch:c.branch||'main'})});
+    if(!r.ok)throw new Error('Upload failed: '+r.status);
+    $('f_'+t).value=name;st.innerHTML='<span class="ok">Uploaded as '+esc(name)+'. It goes live with the next deploy (1-2 min).</span>';
+  }catch(e){st.innerHTML='<span class="er">'+esc(e.message)+'</span>'}
+}
+function dl(n,o){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)+'\n'],{type:'application/json'}));a.download=n;a.click()}
+function resetD(){if(confirm('All unpublished changes will be lost. Continue?')){try{localStorage.removeItem('draft');localStorage.removeItem('draftb')}catch(e){}D=JSON.parse(JSON.stringify(LIVE));BL=JSON.parse(JSON.stringify(LIVEB));$('st').textContent='';draw()}}
+async function startApp(){
+  const g=async u=>{try{const r=await fetch(u+'?v='+Date.now());if(!r.ok)throw 0;return await r.json()}catch(e){return null}};
+  LIVE=(await g('products.json'))||{settings:{},categories:[],products:[]};
+  LIVEB=(await g('blog.json'))||{posts:[]};LIVEB.posts=LIVEB.posts||[];
+  const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+  const d=rd('draft'),db=rd('draftb');
+  D=d||JSON.parse(JSON.stringify(LIVE));BL=db||JSON.parse(JSON.stringify(LIVEB));BL.posts=BL.posts||[];
+  if(d||db)$('st').textContent='Unpublished changes';draw();
+}
+/* ---------- Login gate ---------- */
+const AH='7d8cb40ed7256f56470cb5b2cc72a3d286c7e2bab9b39342b7723c84d1d59d30',SALT='kidsgift-admin|';
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let fails=0,lockUntil=0;
+async function login(ev){
+  ev.preventDefault();const m=$('lgm');
+  if(!window.crypto||!crypto.subtle){m.textContent='Login needs a secure page (https or localhost).';return}
+  if(Date.now()<lockUntil){m.textContent='Too many attempts. Please wait 30 seconds.';return}
+  const h=await sha(SALT+$('lu').value.trim()+'|'+$('lp').value);
+  if(h===AH){try{sessionStorage.setItem('adm',h)}catch(e){}enter()}
+  else{fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0}m.textContent='Wrong username or password.';$('lp').value=''}
+}
+function enter(){$('lg').style.display='none';document.querySelector('.w').style.display='';$('lo').style.display='';startApp()}
+function logout(){try{sessionStorage.removeItem('adm')}catch(e){}location.reload()}
+try{if(sessionStorage.getItem('adm')===AH)enter()}catch(e){}
+</script>
+</body>
+</html>
