@@ -124,7 +124,8 @@ export default{
         const html=inject(await r.text(),m,base);
         return new Response(html,{status:200,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=0, must-revalidate'}});
       }
-      /* unknown page under our routes -> real 404 */
+      /* only real 404s for our own routes; everything else (home, files, ?q= search) goes to the static assets */
+      if(path==='/'||!/^\/(blog|category|deals)(\/|$)/.test(path))return env.ASSETS.fetch(request);
       const r404=await getAsset(env,origin,'/404');
       return new Response(await r404.text(),{status:404,headers:{'content-type':'text/html; charset=utf-8'}});
     }catch(e){
