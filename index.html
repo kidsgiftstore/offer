@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KidsGift - Trusted Kids Gift Guide | Toys, Gifts & Amazon Deals</title>
 <meta name="description" id="md" content="Gift ideas, toys and the best Amazon deals for kids: birthday gifts, return gifts, STEM toys, baby gifts and more.">
@@ -40,7 +41,8 @@ svg{display:block}
 .hn b{display:block;font-size:17px;font-weight:800;color:var(--o);line-height:1.1}
 .hn small{display:none}
 .sf,.hr,.mn{display:none}
-.hq{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--ink);background:none;font-size:15px;font-weight:600;color:var(--ink)}
+.hb{text-decoration:none}
+.sbn{margin-left:auto;background:var(--o);color:#fff;border:0;border-radius:99px;padding:8px 16px;font-weight:700;font-size:13px;white-space:nowrap}
 /* carousel */
 .cr{position:relative;padding:14px 0 4px}
 .ctr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*clamp(14px,4vw,64px));padding:0 clamp(14px,4vw,64px)}
@@ -72,7 +74,7 @@ h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .rf i{width:22px;height:22px;border-radius:50%;background:var(--o);color:#fff;display:grid;place-items:center}
 .rf i svg{width:13px;height:13px}
 .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 4px}
-.ic{background:none;border:0;padding:0;text-align:center;color:var(--ink);font-size:12px;font-weight:500;line-height:1.25}
+.ic{display:block;text-decoration:none;background:none;border:0;padding:0;text-align:center;color:var(--ink);font-size:12px;font-weight:500;line-height:1.25}
 .ci{position:relative;display:grid;place-items:center;width:52px;height:52px;margin:0 auto 7px;border-radius:50%;background:#fff;border:2px solid #111;color:var(--ic,var(--o))}
 .ci svg{width:24px;height:24px}
 .ic.on .ci{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--o)}
@@ -91,7 +93,7 @@ h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .pg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .pc{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:6px;display:flex;flex-direction:column}
 .pi{position:relative;aspect-ratio:1;background:var(--t);border-radius:10px;display:grid;place-items:center;color:var(--p);overflow:hidden}
-.pi img.ph{object-fit:contain;padding:22%;opacity:.45;background:var(--t)}.cp{font-size:12.5px;color:var(--mut);font-weight:600}
+.pi img.ph{object-fit:cover;padding:0;opacity:1;background:var(--t)}.cp{font-size:12.5px;color:var(--mut);font-weight:600}
 .pi img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 .tg{position:absolute;top:6px;left:6px;background:var(--o);color:#fff;font:600 10px/1 Inter,sans-serif;padding:3px 7px;border-radius:5px 5px 5px 2px;z-index:1}
 .pb{padding:8px 3px 3px;display:flex;flex-direction:column;gap:4px;flex:1}
@@ -155,20 +157,20 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #2f80
  .hr{display:flex;gap:10px}
  .hp{display:flex;align-items:center;gap:8px;background:#fdeee4;border:0;border-radius:12px;padding:12px 18px;color:#7a4326;font-weight:700;font-size:14.5px}
  .hp svg{width:18px;height:18px;color:var(--o)}
- .hq{display:none}
+ .sbn{display:none}
  .mn{display:block;border-top:1px solid var(--bd)}
  .mnw{display:flex;align-items:center;gap:6px;position:relative}
  .ni{position:static}
  .allb{display:flex;align-items:center;gap:10px;background:var(--o);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14.5px;margin:9px 14px 9px 0}
  .allb svg{width:18px;height:18px}
- .nl{display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:3px solid transparent;padding:17px 12px 14px;font-weight:600;color:#222;font-size:14.5px;white-space:nowrap}
+ .nl{text-decoration:none;display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:3px solid transparent;padding:17px 12px 14px;font-weight:600;color:#222;font-size:14.5px;white-space:nowrap}
  .nl svg{width:18px;height:18px;color:var(--p)}
  .nl svg.cv{width:14px;height:14px;color:#888}
  .nl.on,.ni:hover>.nl{color:var(--o);border-bottom-color:var(--o)}
  .mm{display:none;position:absolute;top:100%;left:0;width:min(960px,100%);background:#fff;border:1px solid var(--bd);border-top:3px solid var(--o);border-radius:0 0 16px 16px;box-shadow:0 18px 40px rgba(0,0,0,.16);padding:18px 22px;columns:3;column-gap:26px;z-index:40;max-height:72vh;overflow:auto}
  .ni:hover>.mm,.ni:focus-within>.mm{display:block}
  .am{columns:4}
- .ms{display:flex;align-items:center;gap:9px;break-inside:avoid;width:100%;text-align:left;background:none;border:0;padding:8px 8px;font-size:14px;color:#222;border-radius:8px}
+ .ms{text-decoration:none;display:flex;align-items:center;gap:9px;break-inside:avoid;width:100%;text-align:left;background:none;border:0;padding:8px 8px;font-size:14px;color:#222;border-radius:8px}
  .ms:hover{background:#fff0f4;color:var(--p)}
  .ms.all{font-weight:700;color:var(--o)}
  .ms svg{width:18px;height:18px;color:var(--p);flex:none}
@@ -227,7 +229,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #2f80
 .pbx{display:flex;gap:14px;align-items:center;border:1px solid var(--bd);border-radius:16px;padding:10px;margin:18px 0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .pbx .pxi{flex:0 0 96px;aspect-ratio:1;border-radius:12px;background:var(--t);overflow:hidden}
 .pbx .pxi img{width:100%;height:100%;object-fit:contain;margin:0;border-radius:0;display:block}
-.pbx .pxi img.ph{padding:18%;opacity:.45}
+.pbx .pxi img.ph{padding:0;opacity:1;object-fit:cover}
 .pbx h4{margin:0 0 4px;font-size:15px;line-height:1.3}
 .pbb{display:inline-block;margin-top:8px;padding:9px 18px;color:#fff!important;text-decoration:none!important}
 .faq{margin:30px 0 10px}.faq h2{font-size:23px;margin:0 0 12px;font-weight:800}
@@ -261,6 +263,17 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #2f80
 .pbody .pn{display:flex;align-items:center;gap:10px}
 .pbody .pn img{width:46px;height:46px;object-fit:contain;border-radius:8px;background:var(--t);flex:none;margin:0;display:block}
 .pbody a.bl{display:inline-block;background:var(--p);color:#fff!important;text-decoration:none;border-radius:8px;padding:6px 12px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.slw{position:relative}
+.sltr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*clamp(14px,4vw,64px));padding:2px clamp(14px,4vw,64px) 8px;scroll-padding-left:clamp(14px,4vw,64px)}
+.sltr::-webkit-scrollbar{display:none}
+.sltr .pc{flex:0 0 44%;scroll-snap-align:start;min-width:0}
+.crow{padding-top:26px}.crow .sh{margin-bottom:10px}
+.h1c{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.tg.tgs{background:#5c5c66}
+a.pill{display:inline-block;text-decoration:none}
+a.chip{text-decoration:none;display:inline-block}
+@media(min-width:600px){.sltr .pc{flex-basis:30%}}
+@media(min-width:900px){.sltr{gap:16px}.sltr .pc{flex-basis:calc((100% - 64px)/5)}.h1c{font-size:34px}.crow{padding-top:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -268,10 +281,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #2f80
 <div class="topb"><div class="wrap tb"><span class="tbm"><i id="tbi"></i><span id="tbt"></span></span><span class="tbl"><button onclick="blogGo()">Blog</button><button onclick="disc()">Affiliate Disclosure</button></span></div></div>
 <header class="hdr">
   <div class="wrap hw">
-    <button class="hb" onclick="go('home')" aria-label="KidsGift home"><img src="logo.png" alt="KidsGift logo" onerror="this.remove()"><span class="hn"><b id="tbn">KidsGift.in</b><small id="tgl">TRUSTED KIDS GIFT GUIDE</small></span></button>
+    <a class="hb" href="/" aria-label="KidsGift home"><img src="logo.png" alt="KidsGift logo" onerror="this.remove()"><span class="hn"><b id="tbn">KidsGift.in</b><small id="tgl">TRUSTED KIDS GIFT GUIDE</small></span></a>
     <form class="sf" onsubmit="event.preventDefault();tsearch(document.getElementById('tq').value,true)" role="search"><span id="si"></span><input id="tq" type="search" placeholder="Search gifts, toys, birthday ideas, categories..." aria-label="Search" oninput="tsearch(this.value)"><button class="sb" type="submit">Search</button></form>
     <div class="hr"><button class="hp" onclick="go('deals')"><span id="hi1"></span>Deals</button><button class="hp" onclick="blogGo()"><span id="hi2"></span>Blog</button></div>
-    <button class="hq" onclick="disc()" aria-label="About affiliate links">?</button>
+    <button class="sbn" onclick="subscribe()">Subscribe</button>
   </div>
   <nav class="mn" aria-label="Categories"><div class="wrap mnw" id="mn"></div></nav>
 </header>
@@ -316,15 +329,22 @@ const off=p=>(+p.mrp>+p.price&&+p.price>0)?Math.round((1-p.price/p.mrp)*100):0;
 const G=id=>D.categories.find(c=>c.id===id)||{};
 function link(u){try{const x=new URL(u),t=D.settings.tag;if(t&&/(^|\.)amazon\./.test(x.hostname)&&(!x.searchParams.has('tag')||/^yourtag/i.test(x.searchParams.get('tag'))))x.searchParams.set('tag',t);return x.href}catch(e){return u}}
 const plat=p=>p.platform||'Amazon';
+const PH='images/placeholder.svg';
+const enc=encodeURIComponent;
+const slugf=x=>String(x).toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const findSub=(c,sl)=>((c&&c.subs)||[]).find(x=>slugf(x)===sl)||'';
+const catUrl=(id,sb)=>'/category/'+enc(id)+(sb?'/'+slugf(sb):'');
 function pcard(p){
-  const o=off(p),img=p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png';this.className='ph'">`:'<img class="ph" src="logo.png" alt="">';
-  return `<article class="pc"><div class="pi">${img}${p.badge?`<span class="tg">${esc(p.badge)}</span>`:''}</div>
+  const o=off(p),img=p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PH}';this.className='ph'">`:`<img class="ph" src="${PH}" alt="${esc(p.title)}" loading="lazy">`;
+  return `<article class="pc"><div class="pi">${img}${p.badge?`<span class="tg">${esc(p.badge)}</span>`:p.dummy?'<span class="tg tgs">Sample</span>':''}</div>
   <div class="pb"><h3>${esc(p.title)}</h3><div class="pr">${p.price?`<b>₹${esc(p.price)}</b>${o?`<s>₹${esc(p.mrp)}</s><em>${o}% off</em>`:''}`:'<span class="cp">Check price on '+esc(plat(p))+'</span>'}</div>${p.deal?`<div class="dl">${esc(p.deal)}</div>`:''}
   <a class="bb" href="${esc(link(p.link))}" target="_blank" rel="sponsored nofollow noopener">Buy on ${esc(plat(p))}</a></div></article>`;
 }
 const plist=a=>a.length?`<div class="pg">${a.map(pcard).join('')}</div>`:'<div class="empty">No deals here yet. Please check back soon!</div>';
+function slider(id,items){return `<div class="slw"><button class="ca pv" onclick="slideRow('${id}',-1)" aria-label="Previous">${svg('left')}</button><div class="sltr" id="${id}">${items.map(pcard).join('')}</div><button class="ca nx" onclick="slideRow('${id}',1)" aria-label="Next">${svg('right')}</button></div>`}
+function slideRow(id,d){const t=document.getElementById(id);if(t)t.scrollBy({left:d*t.clientWidth*.8,behavior:'smooth'})}
 const ICOL=['#e8590c','#d6336c','#0b7285','#1c7ed6','#f08c00','#2f9e44'];
-function cgrid(){return `<div class="cg">${D.categories.map((c,i)=>`<button class="ic ${view==='cats'&&cat===c.id?'on':''}" onclick="go('cats','${esc(c.id)}')"><span class="ci" style="--ic:${ICOL[i%6]}">${svg(c.icon,1)}${c.tag==='dot'?'<u></u>':c.tag?`<em>${esc(c.tag)}</em>`:''}</span>${esc(c.name)}</button>`).join('')}</div>`}
+function cgrid(){return `<div class="cg">${D.categories.map((c,i)=>`<a class="ic ${view==='cats'&&cat===c.id?'on':''}" href="${catUrl(c.id)}"><span class="ci" style="--ic:${ICOL[i%6]}">${svg(c.icon,1)}${c.tag==='dot'?'<u></u>':c.tag?`<em>${esc(c.tag)}</em>`:''}</span>${esc(c.name)}</a>`).join('')}</div>`}
 const ART=`<svg class="art" viewBox="0 0 320 280" aria-hidden="true"><defs><radialGradient id="gl" cx="50%" cy="60%" r="55%"><stop offset="0" stop-color="#ff6b35" stop-opacity=".55"/><stop offset="1" stop-color="#ff6b35" stop-opacity="0"/></radialGradient></defs>
 <ellipse cx="170" cy="190" rx="150" ry="90" fill="url(#gl)"/>
 <g transform="rotate(-16 90 120)"><rect x="30" y="80" width="130" height="86" rx="12" fill="#17b8a6"/><rect x="30" y="108" width="130" height="14" fill="#0c8d7f"/><rect x="78" y="80" width="14" height="86" fill="#ff5a5f"/><path d="M85 80c-18-26-40-6-20 0zM85 80c18-26 40-6 20 0z" fill="#ff5a5f"/></g>
@@ -336,9 +356,9 @@ function buildNav(){
   $('#tbn').textContent=s.siteName||'KidsGift.in';
   $('#tgl').textContent=s.tagline||'TRUSTED KIDS GIFT GUIDE';
   $('#tbt').innerHTML=esc(s.topText||'Handpicked gift ideas for every kid — *new picks every week*').replace(/\*(.+?)\*/g,'<b>$1</b>');
-  $('#mn').innerHTML=`<div class="ni"><button class="allb">${svg('menu')}All Categories</button><div class="mm am">${cs.map(c=>`<button class="ms" onclick="go('cats','${esc(c.id)}')">${svg(c.icon)}${esc(c.name)}</button>`).join('')}</div></div>
-  <button class="nl" data-v="home" onclick="go('home')">${svg('home')}Home</button>
-  ${cs.slice(0,5).map(c=>`<div class="ni"><button class="nl" data-c="${esc(c.id)}" onclick="go('cats','${esc(c.id)}')">${svg(c.icon)}${esc(c.name)}${svg('down',0,'cv')}</button><div class="mm"><button class="ms all" onclick="go('cats','${esc(c.id)}')">All ${esc(c.name)}</button>${(c.subs||[]).map(x=>`<button class="ms" onclick="go('cats','${esc(c.id)}',this.textContent)">${esc(x)}</button>`).join('')}</div></div>`).join('')}`;
+  $('#mn').innerHTML=`<div class="ni"><button class="allb">${svg('menu')}All Categories</button><div class="mm am">${cs.map(c=>`<a class="ms" href="${catUrl(c.id)}">${svg(c.icon)}${esc(c.name)}</a>`).join('')}</div></div>
+  <a class="nl" data-v="home" href="/">${svg('home')}Home</a>
+  ${cs.slice(0,5).map(c=>`<div class="ni"><a class="nl" data-c="${esc(c.id)}" href="${catUrl(c.id)}">${svg(c.icon)}${esc(c.name)}${svg('down',0,'cv')}</a><div class="mm"><a class="ms all" href="${catUrl(c.id)}">All ${esc(c.name)}</a>${(c.subs||[]).map(x=>`<a class="ms" href="${catUrl(c.id,x)}">${esc(x)}</a>`).join('')}</div></div>`).join('')}`;
 }
 /* hero carousel */
 const DEF=[
@@ -374,7 +394,7 @@ const fmt=d=>{try{return new Date(d).toLocaleDateString('en-IN',{day:'numeric',m
 function ld(o){const x=document.createElement('script');x.type='application/ld+json';x.className='ldj';x.textContent=JSON.stringify(o);document.head.appendChild(x)}
 let SE={};
 const SITE=()=>(D.settings.siteUrl||location.origin).replace(/\/+$/,'');
-const pu=p=>'/?p='+encodeURIComponent(p.slug);
+const pu=p=>'/blog/'+encodeURIComponent(p.slug);
 function resetSeo(){document.querySelectorAll('script.ldj').forEach(x=>x.remove());SE={}}
 function seo(o){
   o=o||{};const base=SITE(),url=base+(o.path||'/'),t=o.title||BASE_T,d=o.desc||BASE_D;
@@ -383,7 +403,7 @@ function seo(o){
   const im=o.image||'logo.png';$('#ogi').content=/^https?:/i.test(im)?im:base+'/'+im.replace(/^\/+/,'');
   $('#rb').content=o.noindex?'noindex,follow':'index,follow,max-image-preview:large';
 }
-function clearQ(){if(location.search)history.replaceState(null,'',location.pathname+location.hash)}
+function clearQ(){}
 function prodBox(id){
   const p=D.products.find(x=>x.id===id);if(!p)return'';
   const o=off(p);
@@ -490,20 +510,20 @@ function faqFromBody(b){
   return out.filter(x=>x.q&&x.a).slice(0,10);
 }
 const mdp=(s,items)=>md(s,{p:prodBox,item:k=>items&&items[k],a:(u,t)=>{const raw=u.replace(/&amp;/g,'&'),a=AFF.test(raw),ext=/^https?:/.test(raw)&&!/kidsgift\.in/.test(raw)&&raw.indexOf(location.hostname)<0;return `<a href="${esc(a?link(raw):raw)}"${a?' target="_blank" rel="sponsored nofollow noopener"':ext?' target="_blank" rel="noopener"':''}>${t}</a>`}});
-const pq=p=>'?p='+encodeURIComponent(p.slug);
+const pq=p=>'/blog/'+encodeURIComponent(p.slug);
 function postView(){
   const p=BP.find(x=>x.slug===PS);
-  if(!p){SE={title:'Post not found | KidsGift',noindex:true,path:'/'};return `<section class="wrap sec" id="main"><div class="empty">This post was not found. <a class="mb" href="?blog">See all posts</a></div></section>`}
+  if(!p){SE={title:'Post not found | KidsGift',noindex:true,path:'/'};return `<section class="wrap sec" id="main"><div class="empty">This post was not found. <a class="mb" href="/blog">See all posts</a></div></section>`}
   const faq=(p.faq||[]).filter(f=>f.q&&f.a),d=p.desc||p.title;
   const can=SITE()+pu(p);
   SE={title:p.mtitle||(p.title+' | KidsGift'),desc:d,path:pu(p),image:p.image,type:'article'};
-  ld({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:SITE()+'/'},{'@type':'ListItem',position:2,name:'Blog',item:SITE()+'/?blog'},{'@type':'ListItem',position:3,name:p.title,item:can}]});
+  ld({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:SITE()+'/'},{'@type':'ListItem',position:2,name:'Blog',item:SITE()+'/blog'},{'@type':'ListItem',position:3,name:p.title,item:can}]});
   ld({'@context':'https://schema.org','@type':'Article',headline:p.title,description:d,image:p.image?[new URL(p.image,location.href).href]:undefined,datePublished:p.date,mainEntityOfPage:can});
   const sf=faq.length?faq:faqFromBody(p.body||'');
   if(sf.length)ld({'@context':'https://schema.org','@type':'FAQPage',mainEntity:sf.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))});
   const rec=BP.filter(x=>x.slug!==p.slug).slice(0,6);
   return `<section class="wrap sec" id="main"><div class="pgrid"><article class="atc">
-  <div class="crumb"><a href="./">Home</a> › <a href="?blog">Blog</a> › ${esc(p.tag||'Gift Guide')}</div>
+  <div class="crumb"><a href="/">Home</a> › <a href="/blog">Blog</a> › ${esc(p.tag||'Gift Guide')}</div>
   <span class="tagc">${esc(p.tag||'Gift Guide')}</span><h1>${esc(p.title)}</h1><div class="meta">${fmt(p.date)}</div>
   <div class="aff">This post contains affiliate links. If you buy through them we may earn a small commission at no extra cost to you.</div>
   ${p.image?`<img class="cover" src="${esc(p.image)}" alt="${esc(p.title)}" onerror="this.remove()">`:''}
@@ -511,9 +531,9 @@ function postView(){
   ${faq.length?`<section class="faq"><h2>Frequently Asked Questions</h2>${faq.map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>`:''}
   </article>
   <aside class="side">
-   <div class="sbx"><h3>More from the blog</h3>${rec.length?rec.map(r=>`<a class="rp" href="${pq(r)}"><span class="th">${svg('gift')}${r.image?`<img src="${esc(r.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span><small>${esc(r.tag||'Gift Guide')}</small><b>${esc(r.title)}</b></span></a>`).join(''):'<p class="ss">More posts are coming soon.</p>'}<a class="mb" href="?blog" style="display:block;text-align:center;margin-top:12px">All posts →</a></div>
-   <div class="sbx"><h3>Browse categories</h3><div class="pl2">${D.categories.slice(0,10).map(c=>`<button class="chip" onclick="go('cats','${esc(c.id)}')">${esc(c.name)}</button>`).join('')}</div></div>
-   <div class="sbx cta2"><h3>Today's Trending Offers</h3><p>Hand-picked kids gifts with the best prices.</p><button class="pill" onclick="go('deals')">See deals</button></div>
+   <div class="sbx"><h3>More from the blog</h3>${rec.length?rec.map(r=>`<a class="rp" href="${pq(r)}"><span class="th">${svg('gift')}${r.image?`<img src="${esc(r.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span><small>${esc(r.tag||'Gift Guide')}</small><b>${esc(r.title)}</b></span></a>`).join(''):'<p class="ss">More posts are coming soon.</p>'}<a class="mb" href="/blog" style="display:block;text-align:center;margin-top:12px">All posts →</a></div>
+   <div class="sbx"><h3>Browse categories</h3><div class="pl2">${D.categories.slice(0,10).map(c=>`<a class="chip" href="${catUrl(c.id)}">${esc(c.name)}</a>`).join('')}</div></div>
+   <div class="sbx cta2"><h3>Today's Trending Offers</h3><p>Hand-picked kids gifts with the best prices.</p><a class="pill" href="/deals">See deals</a></div>
   </aside></div></section>`;
 }
 function blogsView(){
@@ -521,11 +541,11 @@ function blogsView(){
 }
 function footer(){
   const s=D.settings,n=esc((s.siteName||'KidsGift.in'));
-  return `<footer class="foot"><div class="wrap"><img src="logo.png" alt="" onerror="this.remove()"><br>As an Amazon Associate we earn from qualifying purchases. We may also earn a commission from other partner stores linked here. Prices and offers can change, so please check before you buy.<br><a href="${esc(s.blogUrl||'#')}">Read gift guides on kidsgift.in</a></div></footer>
+  return `<footer class="foot"><div class="wrap"><img src="logo.png" alt="" onerror="this.remove()"><br>As an Amazon Associate we earn from qualifying purchases. We may also earn a commission from other partner stores linked here. Prices and offers can change, so please check before you buy.<br><a href="/blog">Read our gift guides</a></div></footer>
   <footer class="fx"><div class="wrap"><div class="fg">
   <div><div class="fl"><img src="logo.png" alt="" onerror="this.remove()">${n}</div><p>Trusted Kids Gift Guide. Gift ideas, toys and the best Amazon deals for kids, all in one place.</p></div>
-  <div><h4>Quick Links</h4><button class="lk" onclick="go('home')">Home</button><a class="lk" href="?deals" onclick="event.preventDefault();go('deals')">Deals & Offers</a><button class="lk" onclick="go('cats','')">All Categories</button><a class="lk" href="${esc(s.blogUrl||'#')}" target="_blank" rel="noopener">Blog & Gift Guides</a></div>
-  <div><h4>Popular Categories</h4>${D.categories.slice(0,12).map(c=>`<a class="lk" href="?c=${encodeURIComponent(c.id)}" onclick="event.preventDefault();go('cats','${esc(c.id)}')">${esc(c.name)}</a>`).join('')}</div>
+  <div><h4>Quick Links</h4><a class="lk" href="/">Home</a><a class="lk" href="/deals">Deals & Offers</a><a class="lk" href="/category">All Categories</a><a class="lk" href="/blog">Blog & Gift Guides</a></div>
+  <div><h4>Popular Categories</h4>${D.categories.slice(0,12).map(c=>`<a class="lk" href="${catUrl(c.id)}">${esc(c.name)}</a>`).join('')}</div>
   <div><h4>Disclosure</h4><p>As an Amazon Associate we earn from qualifying purchases. We may also earn a commission from other partner stores linked here. Prices and offers can change, so please check before you buy.</p></div>
   </div><div class="fb"><span>© ${new Date().getFullYear()} ${n}. All rights reserved.</span><span>kidsgift.in</span></div></div></footer>`;
 }
@@ -565,7 +585,7 @@ function initTags(){
 }
 function trackView(){
   if(!GA&&!GTM&&!PX)return;
-  const path=view==='post'?'/?p='+PS:view==='blogs'?'/?blog':view==='deals'?'/deals':view==='search'?'/search':view==='cats'?'/categories'+(cat?'/'+cat:'')+(sub?'/'+encodeURIComponent(sub):''):'/';
+  const path=urlFor()||'/search';
   if(path===lastPV)return;lastPV=path;
   const d={page_title:document.title,page_location:location.origin+path,page_path:path};
   if(GA&&window.gtag)gtag('event','page_view',d);
@@ -580,35 +600,98 @@ document.addEventListener('click',e=>{
   if(GTM)dataLayer.push(Object.assign({event:'affiliate_click'},d));
   if(PX&&window.fbq)fbq('trackCustom','AffiliateClick',d);
 });
+/* ---------- routing (clean URLs) ---------- */
+let NOP=true;
+function routeFrom(pathname,search){
+  const p=pathname.replace(/\/+$/,'')||'/',U=new URLSearchParams(search||'');let m;
+  view='home';cat='';sub='';PS='';
+  if(m=p.match(/^\/blog\/([^\/]+)$/)){view='post';PS=decodeURIComponent(m[1])}
+  else if(p==='/blog')view='blogs';
+  else if(p==='/deals')view='deals';
+  else if(p==='/category')view='cats';
+  else if(m=p.match(/^\/category\/([^\/]+)(?:\/([^\/]+))?$/)){view='cats';cat=decodeURIComponent(m[1]);sub=m[2]?findSub(G(cat),decodeURIComponent(m[2])):''}
+  else if(U.get('p')){view='post';PS=U.get('p')}
+  else if(U.has('blog'))view='blogs';
+  else if(U.has('c')){view='cats';cat=U.get('c')||'';sub=U.get('s')||''}
+  else if(U.has('deals'))view='deals';
+  else if(U.has('q')){view='search';q=U.get('q')||''}
+}
+function urlFor(){
+  if(view==='post')return '/blog/'+enc(PS);
+  if(view==='blogs')return '/blog';
+  if(view==='deals')return '/deals';
+  if(view==='cats')return cat?catUrl(cat,sub):'/category';
+  return '/';
+}
+function syncUrl(){
+  const u=urlFor(),cur=(location.pathname.replace(/\/+$/,'')||'/')+location.search;
+  if(cur===u)return;
+  try{(NOP?history.replaceState:history.pushState).call(history,{},'',u)}catch(e){}
+}
+function tgt(){return view==='home'?'top':view==='cats'?(cat?'plist':'catsec'):'main'}
+document.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest&&e.target.closest('a[href]');
+  if(!a||a.target||a.hasAttribute('download')||!D.categories.length)return;
+  let u;try{u=new URL(a.href,location.href)}catch(x){return}
+  if(u.origin!==location.origin)return;
+  const p=u.pathname.replace(/\/+$/,'')||'/';
+  if(!(p==='/'||p==='/deals'||p==='/blog'||p==='/category'||/^\/(blog|category)\//.test(p)))return;
+  if(p==='/'&&u.search&&!/^\?(p|blog|c|deals|q)\b/.test(u.search))return;
+  e.preventDefault();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  routeFrom(u.pathname,u.search);render(tgt());
+});
+window.addEventListener('popstate',()=>{if(!D.categories.length)return;routeFrom(location.pathname,location.search);NOP=true;render('top');NOP=false});
+/* ---------- page parts ---------- */
+function catRows(A){
+  return D.categories.map(c=>{
+    const all=A.filter(p=>p.category===c.id);
+    const items=all.filter(p=>!p.dummy).sort((a,b)=>(b.featured?1:0)-(a.featured?1:0)).slice(0,5);
+    if(items.length<5)items.push(...all.filter(p=>p.dummy).slice(0,5-items.length));
+    if(!items.length)return'';
+    return `<section class="wrap crow"><div class="sh"><div><h2>${esc(c.name)}</h2></div><a class="mb" href="${catUrl(c.id)}">View all →</a></div>${slider('r-'+c.id,items)}</section>`;
+  }).join('');
+}
+function catPage(A){
+  const g=G(cat);
+  if(cat&&!g.id){SE={title:'Category not found | KidsGift',noindex:true,path:'/category'};return `<section class="wrap sec" id="main"><div class="empty">This category was not found. <a class="mb" href="/category">All categories</a></div></section>`}
+  if(!cat){
+    SE={title:'All Kids Gift Categories | KidsGift',desc:'Browse all kids gift categories: birthday gifts, toys, learning, baby gifts and more.',path:'/category'};
+    return `<section class="wrap sec" id="catsec"><div class="sh"><div><h1 class="h1c">All Categories</h1><p class="ss">Pick a category to see gift ideas and deals.</p></div></div>${cgrid()}</section>`;
+  }
+  let f=A.filter(p=>p.category===cat);if(sub)f=f.filter(p=>p.sub===sub);
+  const nm=sub||g.name,real=f.filter(p=>!p.dummy).length;
+  const intro=(!sub&&g.desc)||`Hand-picked ${nm.toLowerCase()} ideas and the latest offers. Tap Buy to check today's price.`;
+  SE={title:`${nm} - Gift Ideas & Deals | KidsGift`,desc:intro.slice(0,160),path:catUrl(cat,sub),noindex:!real};
+  return `<section class="wrap sec" id="plist"><div class="crumb"><a href="/">Home</a> › <a href="/category">Categories</a> › ${sub?`<a href="${catUrl(cat)}">${esc(g.name)}</a> › ${esc(sub)}`:esc(g.name)}</div>
+  <div class="sh"><div><h1 class="h1c">${esc(nm)}</h1><p class="ss">${esc(intro)}</p></div></div>
+  ${g.subs&&g.subs.length?`<div class="chips"><a class="chip ${!sub?'on':''}" href="${catUrl(cat)}">All</a>${g.subs.map(x=>`<a class="chip ${sub===x?'on':''}" href="${catUrl(cat,x)}">${esc(x)}</a>`).join('')}</div>`:''}
+  ${f.length?plist(f):`<div class="empty">No products in this section yet. <a class="mb" href="${catUrl(cat)}">View all ${esc(g.name)}</a></div>`}</section>
+  <section class="wrap sec" id="catsec"><div class="sh"><h2>More categories</h2></div>${cgrid()}</section>`;
+}
 function render(t){
   resetSeo();
   const A=act();let h=slides();
   if(view==='home'){
-    const hot=A.filter(p=>p.featured),rest=A.filter(p=>!p.featured);
-    h+=`<section class="wrap sec" id="catsec"><div class="sh"><h2>Shop by Category</h2><button class="rf" onclick="go('deals')"><i>${svg('tag')}</i>Deals →</button></div>${cgrid()}</section>
-    ${hot.length?`<div class="strip"><div class="wrap">${hot.map(p=>`<a class="sc" href="${esc(link(p.link))}" target="_blank" rel="sponsored nofollow noopener"><span class="st"><img src="${esc(p.image||'logo.png')}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png'"></span><b>${esc(p.title)}</b></a>`).join('')}</div></div>`:''}
-    <section class="wrap sec"><div class="sh cn"><div><h2>Today's Trending Offers</h2><p class="ss">Hand-picked deals. Tap to check today's price on Amazon.</p></div></div>${plist(hot.length?hot:A)}
-    ${rest.length&&hot.length?`<div class="sh" style="margin-top:26px"><h2>More to Explore</h2></div>${plist(rest)}`:''}
-    <div class="promo"><span>Today's best offers on Amazon</span><button class="mb" onclick="go('deals')">More →</button></div></section>
-    <section class="wrap sec" id="blog"><div class="sh"><div><h2>Latest from the Blog</h2><p class="ss">Gift guides and ideas for every age.</p></div><a class="mb" id="allp" href="${esc(D.settings.blogUrl||'#')}" target="_blank" rel="noopener">All posts →</a></div><div id="posts">${postsHTML()}</div></section>`;
-  }else if(view==='post'){h+=postView()}else if(view==='blogs'){SE={title:'Blog: Kids Gift Guides & Ideas | KidsGift',desc:'Gift guides, toy ideas and smart buying tips for every age, with the best Amazon deals for kids.',path:'/?blog',noindex:!BP.length};h+=blogsView()}else if(view==='search'){
+    const real=A.filter(p=>!p.dummy);
+    let hot=real.filter(p=>p.featured);if(!hot.length)hot=real.slice(0,10);if(!hot.length)hot=A.slice(0,10);
+    h+=`<section class="wrap sec" id="catsec"><div class="sh"><h2>Shop by Category</h2><a class="rf" href="/deals"><i>${svg('tag')}</i>Deals →</a></div>${cgrid()}</section>
+    <section class="wrap sec"><div class="sh cn"><div><h2>Today's Trending Offers</h2><p class="ss">Hand-picked deals. Tap to check today's price.</p></div></div>${hot.length?slider('r-hot',hot.slice(0,12)):'<div class="empty">New deals are coming soon.</div>'}</section>
+    ${catRows(A)}
+    <section class="wrap sec"><div class="promo"><span>Today's best offers on Amazon</span><a class="mb" href="/deals">More →</a></div></section>
+    <section class="wrap sec" id="blog"><div class="sh"><div><h2>Latest from the Blog</h2><p class="ss">Gift guides and ideas for every age.</p></div><a class="mb" id="allp" href="${BP.length?'/blog':esc(D.settings.blogUrl||'#')}"${BP.length?'':' target="_blank" rel="noopener"'}>All posts →</a></div><div id="posts">${postsHTML()}</div></section>`;
+  }else if(view==='post'){h+=postView()}else if(view==='blogs'){SE={title:'Blog: Kids Gift Guides & Ideas | KidsGift',desc:'Gift guides, toy ideas and smart buying tips for every age, with the best Amazon deals for kids.',path:'/blog',noindex:!BP.length};h+=blogsView()}else if(view==='search'){
     SE={title:'Search | KidsGift',noindex:true,path:'/'};
     h+=`<section class="wrap sec" id="main"><div class="sh"><h2>Search</h2></div><input class="q" id="q" type="search" placeholder="Search gifts, toys, ideas..." value="${esc(q)}" oninput="q=this.value;res()"><div id="res" style="margin-top:16px"></div></section>`;
   }else if(view==='deals'){
-    const d=A.filter(p=>p.badge||off(p)||p.deal).sort((a,b)=>off(b)-off(a));
-    SE={title:'Deals & Offers on Kids Gifts | KidsGift',desc:'Latest offers on toys, games and gifts for kids. Hand-picked deals with the best prices.',path:'/?deals',noindex:!d.length};
-    h+=`<section class="wrap sec" id="main"><div class="sh"><h2>Deals & Offers</h2></div>${plist(d)}</section>`;
-  }else{
-    const g=G(cat);let f=cat?A.filter(p=>p.category===cat):A;if(sub)f=f.filter(p=>p.sub===sub);
-    {const nm=sub||g.name;SE=cat?{title:`${nm||'Category'} - Gift Ideas & Deals | KidsGift`,desc:`Shop ${nm||'kids gift'} ideas and the latest deals. Hand-picked kids gifts and toys on KidsGift.`,path:'/?c='+encodeURIComponent(cat)+(sub?'&s='+encodeURIComponent(sub):''),noindex:!f.length||!g.id}:{title:'All Kids Gift Categories | KidsGift',noindex:true,path:'/'}}
-    h+=`<section class="wrap sec" id="catsec"><div class="sh"><h2>Categories</h2></div>${cgrid()}</section>
-    <section class="wrap sec" id="plist"><div class="sh"><h2>${esc(sub||g.name||'All Products')}</h2></div>
-    ${g.subs&&g.subs.length?`<div class="chips"><button class="chip ${!sub?'on':''}" onclick="go('cats','${esc(cat)}','')">All</button>${g.subs.map(x=>`<button class="chip ${sub===x?'on':''}" onclick="go('cats','${esc(cat)}',this.textContent)">${esc(x)}</button>`).join('')}</div>`:''}
-    ${plist(f)}</section>`;
-  }
+    const d=A.filter(p=>!p.dummy&&(p.badge||off(p)||p.deal)).sort((a,b)=>off(b)-off(a));
+    SE={title:'Deals & Offers on Kids Gifts | KidsGift',desc:'Latest offers on toys, games and gifts for kids. Hand-picked deals with the best prices.',path:'/deals',noindex:!d.length};
+    h+=`<section class="wrap sec" id="main"><div class="sh"><h2>Deals & Offers</h2></div>${plist(d.length?d:A.slice(0,12))}</section>`;
+  }else{h+=catPage(A)}
   h+=footer();
   $('#app').innerHTML=h;
-  seo(SE);
+  seo(SE);syncUrl();
   document.querySelectorAll('.nb button,.nl[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   document.querySelectorAll('.nl[data-c]').forEach(b=>b.classList.toggle('on',view==='cats'&&b.dataset.c===cat));
   if(view==='search'){res();const x=$('#tq');if(x&&x.value!==q)x.value=q}
@@ -622,15 +705,22 @@ function res(){
 }
 function tsearch(v,force){q=v;if(view!=='search'){clearQ();view='search';render('main')}else{res();if(force){const e=document.getElementById('main');if(e)e.scrollIntoView({behavior:'smooth'})}}}
 function go(v,c,s){
-  clearQ();view=v;if(v==='cats'){cat=c||'';sub=s||''}
+  view=v;if(v==='cats'){cat=c||'';sub=s||''}
   document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
-  render(v==='home'?'top':v==='cats'?(cat?'plist':'catsec'):'main');
+  render(v==='post'?'main':tgt());
 }
-function blogGo(){if(view!=='home'){clearQ();view='home';render('blog')}else{const e=document.getElementById('blog');if(e)e.scrollIntoView({behavior:'smooth'})}}
+function blogGo(){if(BP.length)go('blogs');else blog()}
+function subscribe(){
+  const u=(D.settings.subscribeUrl||'').trim();
+  if(GA&&window.gtag)gtag('event','subscribe_click');
+  if(/^mailto:/i.test(u))location.href=u;
+  else if(/^https?:/i.test(u))window.open(u,'_blank','noopener');
+  else blogGo();
+}
 function disc(){const e=document.querySelector(innerWidth>=900?'.fx':'.foot');if(e)e.scrollIntoView({behavior:'smooth'})}
 function blog(){window.open(D.settings.blogUrl||'https://www.kidsgift.in','_blank','noopener')}
 let OWN=false;
-function fillPosts(){const e=$('#posts');if(e)e.innerHTML=postsHTML();const a=$('#allp');if(a&&OWN){a.href='?blog';a.removeAttribute('target')}}
+function fillPosts(){const e=$('#posts');if(e)e.innerHTML=postsHTML();const a=$('#allp');if(a&&OWN){a.href='/blog';a.removeAttribute('target')}}
 async function loadPosts(){
   if(BP.length){POSTS=BP.map(p=>({title:p.title,link:pq(p),image:p.image,tag:p.tag||'Gift Guide',own:1}));OWN=true;fillPosts();return}
   const b=(D.settings.blogUrl||'').replace(/\/$/,'');
@@ -647,12 +737,8 @@ $('#tbi').innerHTML=svg('gift');$('#si').innerHTML=svg('search');$('#hi1').inner
 $('#n1').innerHTML=svg('home');$('#n2').innerHTML=svg('search');$('#n3').innerHTML=svg('tag');$('#n4').innerHTML=svg('grid');$('#n5').innerHTML=svg('book');
 Promise.all([fetch('products.json?v='+Date.now()).then(r=>r.json()),fetch('blog.json?v='+Date.now()).then(r=>r.ok?r.json():{posts:[]}).catch(()=>({posts:[]}))]).then(([d,b])=>{
   D=d;BP=(b.posts||[]).filter(p=>p.live!==false).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
-  const U=new URLSearchParams(location.search);
-  if(U.get('p')){view='post';PS=U.get('p')}else if(U.has('blog'))view='blogs';
-  else if(U.has('c')){view='cats';cat=U.get('c')||'';sub=U.get('s')||''}
-  else if(U.has('deals'))view='deals';
-  else if(U.has('q')){view='search';q=U.get('q')||''}
-  initTags();buildNav();render(view==='cats'&&cat?'plist':undefined);loadPosts();hashGo();
+  routeFrom(location.pathname,location.search);
+  initTags();buildNav();render(view==='cats'&&cat?'plist':undefined);NOP=false;loadPosts();hashGo();
 }).catch(()=>{$('#app').innerHTML='<div class="empty">Could not load deals. Please try again in a moment.</div>'});
 </script>
 </body>

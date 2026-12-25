@@ -83,7 +83,7 @@ const up=(t,l)=>`<div><input type="file" accept="image/*" onchange="upImg(this,'
 const subOpts=(cid,cur)=>'<option value="">(No sub-category)</option>'+(G(cid).subs||[]).map(s=>`<option ${cur===s?'selected':''}>${esc(s)}</option>`).join('');
 function plistH(){
   const fq=FS.toLowerCase();
-  return D.products.map((x,i)=>[x,i]).filter(([x])=>!fq||(x.title+' '+x.sub).toLowerCase().includes(fq)).map(([p,i])=>`<div class="row"><div class="t"><div><b>${esc(p.title)}</b></div><small>${esc(G(p.category).name||'')}${p.sub?' › '+esc(p.sub):''} · ${esc(p.platform||'Amazon')} · ${p.price?'₹'+esc(p.price):'no price'} · ${p.active===false?'Hidden':'Live'}</small></div><button class="b s g" onclick="E=${i};draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delP(${i})">Delete</button></div>`).join('')||'<div class="note">No products found.</div>';
+  return D.products.map((x,i)=>[x,i]).filter(([x])=>!fq||(x.title+' '+x.sub).toLowerCase().includes(fq)).map(([p,i])=>`<div class="row"><div class="t"><div><b>${esc(p.title)}</b></div><small>${esc(G(p.category).name||'')}${p.sub?' › '+esc(p.sub):''} · ${esc(p.platform||'Amazon')} · ${p.price?'₹'+esc(p.price):'no price'} · ${p.active===false?'Hidden':'Live'}${p.dummy?' · Sample':''}</small></div><button class="b s g" onclick="E=${i};draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delP(${i})">Delete</button></div>`).join('')||'<div class="note">No products found.</div>';
 }
 function tabP(){
   const p=E>=0?D.products[E]:{active:true,category:(D.categories[0]||{}).id};
@@ -105,6 +105,7 @@ function tabP(){
   <div><button class="b" onclick="saveP()">Save product</button> ${E>=0?'<button class="b g" onclick="E=-1;draw()">Cancel</button>':''}</div>
   <div class="er" id="err"></div></div>
   <h3>Products (${D.products.length})</h3>
+  ${D.products.some(p=>p.dummy)?`<div class="note" style="margin-bottom:10px">Products marked <b>Sample</b> fill the home page sliders (5 per category) until you add real ones. Edit a sample and save it to turn it into a real product. <button class="b g s" onclick="delDummies()" style="margin-top:6px">Delete all sample products</button></div>`:''}
   <input placeholder="Filter products..." value="${esc(FS)}" oninput="FS=this.value;$('pl').innerHTML=plistH()" style="margin-bottom:10px">
   <div id="pl">${plistH()}</div>`;
 }
@@ -115,12 +116,14 @@ function saveP(){
   if(E>=0){o.id=D.products[E].id;D.products[E]=o}else{o.id='p'+Date.now();D.products.unshift(o)}
   E=-1;persist();draw();
 }
+function delDummies(){if(confirm('Delete all sample products? Your real products stay.')){D.products=D.products.filter(p=>!p.dummy);E=-1;persist();draw()}}
 function delP(i){if(confirm('Delete this product?')){D.products.splice(i,1);E=-1;persist();draw()}}
 /* ---------- Categories ---------- */
 function tabC(){
   const c=EC>=0?D.categories[EC]:{icon:'gift',subs:[]};
   return `<div class="f"><b>${EC>=0?'Edit category':'Add category'}</b>
   ${inp('cname','Category name',c.name)}
+  <label>Page description (shown on the category page and in Google, about 150 characters)<textarea id="f_cdesc" style="min-height:70px">${esc(c.desc)}</textarea></label>
   <label>Icon<select id="f_cicon">${ICONS.map(i=>`<option ${c.icon===i?'selected':''}>${i}</option>`).join('')}</select></label>
   <label>Tag on icon (optional)<select id="f_ctag">${['','Offer','New','dot'].map(t=>`<option value="${t}" ${c.tag===t?'selected':''}>${t===''?'None':t==='dot'?'Green dot':t}</option>`).join('')}</select></label>
   <label>Sub-categories (one per line)<textarea id="f_csubs" style="min-height:120px">${esc((c.subs||[]).join('\n'))}</textarea></label>
@@ -132,7 +135,7 @@ function tabC(){
 function saveC(){
   const n=val('cname'),subs=[...new Set($('f_csubs').value.split('\n').map(x=>x.trim()).filter(Boolean))];
   if(!n){err('Enter a category name.');return}
-  const o={name:n,icon:val('cicon'),tag:val('ctag'),subs};
+  const o={name:n,desc:val('cdesc'),icon:val('cicon'),tag:val('ctag'),subs};
   if(EC>=0){D.categories[EC]={...D.categories[EC],...o}}
   else{const id=slug(n)||'cat'+Date.now();if(D.categories.some(c=>c.id===id)){err('A category with this name already exists.');return}D.categories.push({id,...o})}
   EC=-1;persist();draw();
@@ -316,7 +319,7 @@ function h2m(html){
 
 const pph=id=>{const p=D.products.find(x=>x.id===id);return '<div class="pbx">Product card: '+esc(p?p.title:'(not found)')+'</div>'};
 const mdA=s=>md(s,{p:pph,item:k=>IT[k]});
-const ilOpts=()=>[['Home','./'],['Deals','./#deals'],['All blog posts','?blog']].concat(BL.posts.filter((x,k)=>k!==EP&&x.slug).map(x=>[x.title,'?p='+x.slug])).map(([t,u])=>`<option value="${esc(JSON.stringify([t,u]))}">${esc(t)}</option>`).join('');
+const ilOpts=()=>[['Home','/'],['Deals','/deals'],['All blog posts','/blog'],['All categories','/category']].concat(D.categories.map(c=>[c.name+' (category)','/category/'+c.id])).concat(BL.posts.filter((x,k)=>k!==EP&&x.slug).map(x=>[x.title,'/blog/'+x.slug])).map(([t,u])=>`<option value="${esc(JSON.stringify([t,u]))}">${esc(t)}</option>`).join('');
 const AUTO={};
 function setAuto(id,v){const el=$(id);if(!el||!v)return false;if(!el.value.trim()||el.value===AUTO[id]){el.value=v;AUTO[id]=v;return true}return false}
 /* tab-separated text (plain paste from Word) -> markdown tables */
@@ -480,6 +483,7 @@ function tabS(){
   <div class="note">When a tag is set, it is added to every amazon.in link automatically (products, banners and blog posts). Links of Flipkart, Meesho, Myntra and other platforms are used exactly as you paste them, so paste your final affiliate link. Short links like amzn.to cannot take a tag, so create those from SiteStripe with your tag already in them.</div>
   </div>
   <div class="f" style="margin-top:12px"><b>Tracking &amp; tags</b>
+  ${inp('subscribeUrl','Subscribe button link (Google Form, Mailchimp page, WhatsApp channel, Telegram...)',s.subscribeUrl,'https://...')}
   ${inp('gaId','Google Analytics 4 ID',s.gaId,'G-XXXXXXXXXX')}
   ${inp('gtmId','Google Tag Manager ID',s.gtmId,'GTM-XXXXXXX')}
   ${inp('fbPixelId','Meta (Facebook) Pixel ID',s.fbPixelId,'1234567890123456')}
@@ -488,14 +492,14 @@ function tabS(){
   <div class="note">Only paste codes you trust. Use Google Analytics either here directly or inside Tag Manager, not both, or visits are counted twice. Codes load on the public site only, never in this admin.</div>
   <div class="er" id="err"></div><div><button class="b" onclick="saveS()">Save settings</button></div></div>`;
 }
-function saveS(){['siteName','tagline','topText','introText','heroSub','btnText','tag','blogUrl','siteUrl','gaId','gtmId','fbPixelId','headCode','bodyCode'].forEach(k=>D.settings[k]=val(k));persist();$('err').className='ok';err('Saved as draft. Use the Publish tab to make it live.')}
+function saveS(){['siteName','tagline','topText','introText','heroSub','btnText','tag','blogUrl','siteUrl','subscribeUrl','gaId','gtmId','fbPixelId','headCode','bodyCode'].forEach(k=>D.settings[k]=val(k));persist();$('err').className='ok';err('Saved as draft. Use the Publish tab to make it live.')}
 /* ---------- Redirects ---------- */
 function tabR(){
   const r=D.redirects||[];
-  return `<div class="note"><b>301 redirects.</b> When someone (or Google) opens an old link, they are sent to the new page permanently. Use this for your old Blogger post links. One rule per line: <code>old path -> new page</code>. Example: <code>/2026/12/old-post.html -> /?p=new-slug</code>. You can paste the full old URL too. It is saved as the <code>_redirects</code> file when you publish (works on Cloudflare).</div>
+  return `<div class="note"><b>301 redirects.</b> When someone (or Google) opens an old link, they are sent to the new page permanently. Use this for your old Blogger post links. One rule per line: <code>old path -> new page</code>. Example: <code>/2026/12/old-post.html -> /blog/new-slug</code>. You can paste the full old URL too. It is saved as the <code>_redirects</code> file when you publish (works on Cloudflare).</div>
   <div class="f" style="margin-top:12px"><b>Redirect rules (${r.length})</b>
-  <textarea id="f_redir" style="min-height:260px;font-family:monospace;font-size:12.5px" placeholder="/2026/12/old-post.html -> /?p=new-slug&#10;/search/label/* -> /?blog">${esc(r.map(x=>x.from+' -> '+x.to+(x.code&&x.code!==301?' '+x.code:'')).join('\n'))}</textarea>
-  <div class="note" style="font-size:12px">New post links look like <code>/?p=your-post-slug</code>, category links like <code>/?c=category-id</code>. A * matches everything after that part. Limit: 2000 rules (100 with * ).</div>
+  <textarea id="f_redir" style="min-height:260px;font-family:monospace;font-size:12.5px" placeholder="/2026/12/old-post.html -> /blog/new-slug&#10;/search/label/* -> /?blog">${esc(r.map(x=>x.from+' -> '+x.to+(x.code&&x.code!==301?' '+x.code:'')).join('\n'))}</textarea>
+  <div class="note" style="font-size:12px">New post links look like <code>/blog/your-post-slug</code>, category links like <code>/category/category-id</code>. A * matches everything after that part. Limit: 2000 rules (100 with * ).</div>
   <div><button class="b" onclick="saveR()">Save redirects</button></div><div class="er" id="err"></div></div>`;
 }
 function saveR(){
@@ -518,16 +522,17 @@ const SU=()=>(D.settings.siteUrl||'https://kidsgift.in').replace(/\/+$/,'');
 function genRobots(){return `User-agent: *\nAllow: /\nDisallow: /admin.html\n\nSitemap: ${SU()}/sitemap.xml\n`}
 function genSitemap(){
   const u=[],x=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),today=new Date().toISOString().slice(0,10);
+  const sg=s=>String(s).toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const add=(p,d)=>u.push(`<url><loc>${x(SU()+p)}</loc>${d?`<lastmod>${d}</lastmod>`:''}</url>`);
-  const live=BL.posts.filter(p=>p.live!==false),act=D.products.filter(p=>p.active!==false);
-  add('/',today);
-  if(act.some(p=>p.badge||p.deal||(+p.mrp>+p.price&&+p.price>0)))add('/?deals',today);
-  if(live.length)add('/?blog',live.map(p=>p.date||'').sort().pop()||today);
-  live.forEach(p=>add('/?p='+encodeURIComponent(p.slug),p.date||today));
+  const live=BL.posts.filter(p=>p.live!==false),act=D.products.filter(p=>p.active!==false&&!p.dummy);
+  add('/',today);add('/category',today);
+  if(act.some(p=>p.badge||p.deal||(+p.mrp>+p.price&&+p.price>0)))add('/deals',today);
+  if(live.length)add('/blog',live.map(p=>p.date||'').sort().pop()||today);
+  live.forEach(p=>add('/blog/'+encodeURIComponent(p.slug),p.date||today));
   D.categories.forEach(c=>{
     if(!act.some(p=>p.category===c.id))return;
-    add('/?c='+encodeURIComponent(c.id),today);
-    (c.subs||[]).forEach(sn=>{if(act.some(p=>p.category===c.id&&p.sub===sn))add('/?c='+encodeURIComponent(c.id)+'&s='+encodeURIComponent(sn),today)});
+    add('/category/'+encodeURIComponent(c.id),today);
+    (c.subs||[]).forEach(sn=>{if(act.some(p=>p.category===c.id&&p.sub===sn))add('/category/'+encodeURIComponent(c.id)+'/'+sg(sn),today)});
   });
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+u.join('\n')+'\n</urlset>\n';
 }
