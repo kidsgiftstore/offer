@@ -136,7 +136,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #2f80
 .nb .cn2{flex:none;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#e8590c,#d6336c);color:#fff;display:grid;place-items:center;padding:0;margin:0 4px}
 .nb .cn2 svg{width:27px;height:27px;fill:none!important}
 @media(min-width:600px){.pg{grid-template-columns:repeat(3,1fr)}.bg{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:760px){.cg{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+@media(min-width:760px){.cg{grid-template-columns:repeat(5,1fr);gap:22px 12px}}
+@media(min-width:1100px){.cg{grid-template-columns:repeat(10,1fr)}}
 @media(min-width:900px){
  body{padding-bottom:0;font-size:15px}
  #catsec,#plist,#main,#blog{scroll-margin-top:150px}
@@ -159,17 +160,18 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #2f80
  .hp svg{width:18px;height:18px;color:var(--o)}
  .sbn{display:none}
  .mn{display:block;border-top:1px solid var(--bd)}
- .mnw{display:flex;align-items:center;gap:6px;position:relative}
- .ni{position:static}
+ .mnw{display:flex;align-items:stretch;gap:6px;position:relative}
+ .ni{position:relative;display:flex}
  .allb{display:flex;align-items:center;gap:10px;background:var(--o);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14.5px;margin:9px 14px 9px 0}
  .allb svg{width:18px;height:18px}
  .nl{text-decoration:none;display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:3px solid transparent;padding:17px 12px 14px;font-weight:600;color:#222;font-size:14.5px;white-space:nowrap}
  .nl svg{width:18px;height:18px;color:var(--p)}
  .nl svg.cv{width:14px;height:14px;color:#888}
  .nl.on,.ni:hover>.nl{color:var(--o);border-bottom-color:var(--o)}
- .mm{display:none;position:absolute;top:100%;left:0;width:min(960px,100%);background:#fff;border:1px solid var(--bd);border-top:3px solid var(--o);border-radius:0 0 16px 16px;box-shadow:0 18px 40px rgba(0,0,0,.16);padding:18px 22px;columns:3;column-gap:26px;z-index:40;max-height:72vh;overflow:auto}
+ .mm{display:none;position:absolute;top:100%;left:0;width:720px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--bd);border-top:3px solid var(--o);border-radius:0 0 16px 16px;box-shadow:0 18px 40px rgba(0,0,0,.16);padding:18px 22px;columns:3;column-gap:26px;z-index:40;max-height:72vh;overflow:auto}
  .ni:hover>.mm,.ni:focus-within>.mm{display:block}
- .am{columns:4}
+ .am{columns:4;width:900px}
+ .mm.rt{left:auto;right:0}
  .ms{text-decoration:none;display:flex;align-items:center;gap:9px;break-inside:avoid;width:100%;text-align:left;background:none;border:0;padding:8px 8px;font-size:14px;color:#222;border-radius:8px}
  .ms:hover{background:#fff0f4;color:var(--p)}
  .ms.all{font-weight:700;color:var(--o)}
@@ -274,6 +276,8 @@ a.pill{display:inline-block;text-decoration:none}
 a.chip{text-decoration:none;display:inline-block}
 @media(min-width:600px){.sltr .pc{flex-basis:30%}}
 @media(min-width:900px){.sltr{gap:16px}.sltr .pc{flex-basis:calc((100% - 64px)/5)}.h1c{font-size:34px}.crow{padding-top:40px}}
+.chw{position:relative;margin-bottom:14px}.chw .chips{margin-bottom:0;position:relative}
+@media(min-width:900px){.chw .ca{width:36px;height:36px}.chw .ca.pv{left:-8px}.chw .ca.nx{right:-8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -311,6 +315,14 @@ user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7
 star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/>',
 bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>',
 bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>',
+package:'<path d="M16.5 9.4 7.5 4.21M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>',
+pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/>',
+palette:'<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.7-1.7H16c3 0 5.5-2.5 5.5-5.5C21.5 6 17.5 2 12 2z"/>',
+book2:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+dice:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M16 8h.01M8 16h.01M16 16h.01M12 12h.01"/>',
+ball:'<circle cx="12" cy="12" r="10"/><path d="m12 8 4 3-1.5 5h-5L8 11z"/><path d="M12 2v6M16 11l6-2M14.5 16l3.5 5M9.5 16 6 21M8 11 2 9"/>',
+bear:'<circle cx="12" cy="13" r="7"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="6.5" r="2.5"/><path d="M10 12h.01M14 12h.01M11 15.5c.6.5 1.4.5 2 0"/>',
+flask:'<path d="M10 2v7.5a2 2 0 0 1-.2.9L4.7 20.5a1 1 0 0 0 .9 1.5h12.8a1 1 0 0 0 .9-1.5L14.2 10.400A2 2 0 0 1 14 9.500V2"/><path d="M8.500 2h7M7 16h10"/>',
 home:'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V13h6v9"/>',
 search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
 tag:'<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/>',
@@ -342,6 +354,7 @@ function pcard(p){
 }
 const plist=a=>a.length?`<div class="pg">${a.map(pcard).join('')}</div>`:'<div class="empty">No deals here yet. Please check back soon!</div>';
 function slider(id,items){return `<div class="slw"><button class="ca pv" onclick="slideRow('${id}',-1)" aria-label="Previous">${svg('left')}</button><div class="sltr" id="${id}">${items.map(pcard).join('')}</div><button class="ca nx" onclick="slideRow('${id}',1)" aria-label="Next">${svg('right')}</button></div>`}
+function chipScroll(d){const t=document.getElementById('chips');if(t)t.scrollBy({left:d*t.clientWidth*.7,behavior:'smooth'})}
 function slideRow(id,d){const t=document.getElementById(id);if(t)t.scrollBy({left:d*t.clientWidth*.8,behavior:'smooth'})}
 const ICOL=['#e8590c','#d6336c','#0b7285','#1c7ed6','#f08c00','#2f9e44'];
 function cgrid(){return `<div class="cg">${D.categories.map((c,i)=>`<a class="ic ${view==='cats'&&cat===c.id?'on':''}" href="${catUrl(c.id)}"><span class="ci" style="--ic:${ICOL[i%6]}">${svg(c.icon,1)}${c.tag==='dot'?'<u></u>':c.tag?`<em>${esc(c.tag)}</em>`:''}</span>${esc(c.name)}</a>`).join('')}</div>`}
@@ -359,6 +372,9 @@ function buildNav(){
   $('#mn').innerHTML=`<div class="ni"><button class="allb">${svg('menu')}All Categories</button><div class="mm am">${cs.map(c=>`<a class="ms" href="${catUrl(c.id)}">${svg(c.icon)}${esc(c.name)}</a>`).join('')}</div></div>
   <a class="nl" data-v="home" href="/">${svg('home')}Home</a>
   ${cs.slice(0,5).map(c=>`<div class="ni"><a class="nl" data-c="${esc(c.id)}" href="${catUrl(c.id)}">${svg(c.icon)}${esc(c.name)}${svg('down',0,'cv')}</a><div class="mm"><a class="ms all" href="${catUrl(c.id)}">All ${esc(c.name)}</a>${(c.subs||[]).map(x=>`<a class="ms" href="${catUrl(c.id,x)}">${esc(x)}</a>`).join('')}</div></div>`).join('')}`;
+  document.querySelectorAll('#mn .ni').forEach(n=>{const m=n.querySelector('.mm');if(!m)return;
+    const fit=()=>{m.classList.remove('rt');const r=m.getBoundingClientRect();if(r.right>innerWidth-12)m.classList.add('rt')};
+    n.addEventListener('mouseenter',fit);n.addEventListener('focusin',fit)});
 }
 /* hero carousel */
 const DEF=[
@@ -666,7 +682,7 @@ function catPage(A){
   SE={title:`${nm} - Gift Ideas & Deals | KidsGift`,desc:intro.slice(0,160),path:catUrl(cat,sub),noindex:!real};
   return `<section class="wrap sec" id="plist"><div class="crumb"><a href="/">Home</a> › <a href="/category">Categories</a> › ${sub?`<a href="${catUrl(cat)}">${esc(g.name)}</a> › ${esc(sub)}`:esc(g.name)}</div>
   <div class="sh"><div><h1 class="h1c">${esc(nm)}</h1><p class="ss">${esc(intro)}</p></div></div>
-  ${g.subs&&g.subs.length?`<div class="chips"><a class="chip ${!sub?'on':''}" href="${catUrl(cat)}">All</a>${g.subs.map(x=>`<a class="chip ${sub===x?'on':''}" href="${catUrl(cat,x)}">${esc(x)}</a>`).join('')}</div>`:''}
+  ${g.subs&&g.subs.length?`<div class="chw"><button class="ca pv" onclick="chipScroll(-1)" aria-label="Previous">${svg('left')}</button><div class="chips" id="chips"><a class="chip ${!sub?'on':''}" href="${catUrl(cat)}">All</a>${g.subs.map(x=>`<a class="chip ${sub===x?'on':''}" href="${catUrl(cat,x)}">${esc(x)}</a>`).join('')}</div><button class="ca nx" onclick="chipScroll(1)" aria-label="Next">${svg('right')}</button></div>`:''}
   ${f.length?plist(f):`<div class="empty">No products in this section yet. <a class="mb" href="${catUrl(cat)}">View all ${esc(g.name)}</a></div>`}</section>
   <section class="wrap sec" id="catsec"><div class="sh"><h2>More categories</h2></div>${cgrid()}</section>`;
 }
@@ -695,6 +711,7 @@ function render(t){
   document.querySelectorAll('.nb button,.nl[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   document.querySelectorAll('.nl[data-c]').forEach(b=>b.classList.toggle('on',view==='cats'&&b.dataset.c===cat));
   if(view==='search'){res();const x=$('#tq');if(x&&x.value!==q)x.value=q}
+  {const cp=document.getElementById('chips');if(cp){const on=cp.querySelector('.on');if(on)cp.scrollLeft=Math.max(0,on.offsetLeft-cp.clientWidth/2+on.offsetWidth/2)}}
   trackView();
   const e=t&&document.getElementById(t);
   if(e)e.scrollIntoView({behavior:'smooth',block:'start'});else if(t==='top')scrollTo(0,0);
