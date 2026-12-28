@@ -54,13 +54,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <button class="b" type="submit">Log in</button><div class="er" id="lgm" role="alert"></div>
 </form></div>
 <div class="w" style="display:none">
-<header><b>KidsGift Admin</b><span><span id="st"></span> <button class="b g s" id="lo" onclick="logout()" style="display:none;margin-left:8px">Logout</button></span></header>
+<header><b>KidsGift Admin</b><span><span id="st"></span> <button class="b g s" id="dd" onclick="resetD()" style="display:none;margin-left:8px">Discard draft</button> <button class="b g s" id="lo" onclick="logout()" style="display:none;margin-left:8px">Logout</button></span></header>
 <div class="tabs" id="tabs"></div>
 <main id="m">Loading...</main>
 </div>
 <script>
-let D,BL,LIVE,LIVEB,T='p',E=-1,EC=-1,EB=-1,EP=-1,FS='',FQ=[];
-const TABS={p:'Products',c:'Categories',n:'Banners',b:'Blog',r:'Redirects',s:'Settings',pub:'Publish'};
+let D,BL,LIVE,LIVEB,T='p',E=-1,EC=-1,EB=-1,EP=-1,EH=-1,FS='',FQ=[];
+const TABS={p:'Products',c:'Categories',h:'Hero',b:'Blog',r:'Redirects',s:'Settings',pub:'Publish'};
 const PLATS=['Amazon','Flipkart','Meesho','Myntra'];
 const ICONS=['gift','cake','gamepad','book','baby','rupee','party','heart','user','star','bag','bulb','package','pencil','palette','book2','dice','ball','bear','flask'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -71,11 +71,12 @@ const err=m=>{$('err').textContent=m};
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const cfg=()=>{try{return JSON.parse(localStorage.getItem('gh')||'{}')}catch(e){return{}}};
 const G=id=>D.categories.find(c=>c.id===id)||{subs:[]};
-function persist(){try{localStorage.setItem('draft',JSON.stringify(D));localStorage.setItem('draftb',JSON.stringify(BL))}catch(e){}$('st').textContent='Unpublished changes'}
-function tab(k){T=k;E=EC=EB=EP=-1;FQ=[];IT={};SIG='';ROWS=[];Object.keys(AUTO).forEach(x=>delete AUTO[x]);draw()}
+function persist(){try{localStorage.setItem('draft',JSON.stringify(D));localStorage.setItem('draftb',JSON.stringify(BL));if(!localStorage.getItem('draftBase'))localStorage.setItem('draftBase',JSON.stringify(LIVE))}catch(e){}$('st').textContent='Unpublished changes';$('dd').style.display=''}
+function clearDraft(){try{['draft','draftb','draftBase'].forEach(k=>localStorage.removeItem(k))}catch(e){}$('dd').style.display='none'}
+function tab(k){T=k;E=EC=EB=EP=EH=-1;FQ=[];IT={};SIG='';ROWS=[];Object.keys(AUTO).forEach(x=>delete AUTO[x]);draw()}
 function draw(){
   $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="tab('${k}')">${v}</button>`).join('');
-  $('m').innerHTML={p:tabP,c:tabC,n:tabN,b:tabB,r:tabR,s:tabS,pub:tabPub}[T]();
+  $('m').innerHTML={p:tabP,c:tabC,h:tabH,b:tabB,r:tabR,s:tabS,pub:tabPub}[T]();
   if(T==='b')setTimeout(()=>scanItems(true),0);
 }
 const up=(t,l)=>`<div><input type="file" accept="image/*" onchange="upImg(this,'${t}')"><div id="up_${t}" style="font-size:12px;margin-top:4px">${l||''}</div></div>`;
@@ -165,6 +166,44 @@ function saveN(){
   EB=-1;persist();draw();
 }
 function delN(i){if(confirm('Delete this banner?')){D.banners.splice(i,1);EB=-1;persist();draw()}}
+/* ---------- Hero (top product ring) ---------- */
+function tabH(){
+  D.hero=D.hero||[];
+  const p=EH>=0?D.hero[EH]:{active:true,platform:'Amazon'},isC=p.platform&&!PLATS.includes(p.platform);
+  return `<div class="note"><b>Hero slider</b> is the rotating product ring at the top of every page. Visitors swipe left-right to rotate it (up-down still scrolls the page). Add the products you want to show, with a clear product photo. If this list is empty, your featured products are shown automatically.</div>
+  <div class="f" style="margin-top:12px"><b>${EH>=0?'Edit hero product':'Add hero product'}</b>
+  <div class="two"><select id="f_hpick"><option value="">Copy details from a product...</option>${D.products.filter(x=>!x.dummy).map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select><button class="b g s" onclick="hPick()">Fill from product</button></div>
+  ${inp('hname','Product name',p.name)}
+  ${inp('himage','Main image URL (or upload below)',p.image,'https://... or images/toy.jpg')}${up('himage')}
+  <label>More images (optional, one URL per line, shown as thumbnails in the details popup)<textarea id="f_himages" style="min-height:70px">${esc((p.images||[]).join('\n'))}</textarea></label>
+  <div class="two">${inp('hprice','Offer price ₹',p.price,'499')}${inp('hmrp','MRP ₹',p.mrp,'999')}</div>
+  <div class="two"><label>Affiliate platform<select id="f_hplatform" onchange="$('hcw').style.display=this.value==='Custom'?'block':'none'">${PLATS.concat('Custom').map(x=>`<option ${(isC?'Custom':(p.platform||'Amazon'))===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <div id="hcw" style="display:${isC?'block':'none'}">${inp('hcustom','Custom platform name',isC?p.platform:'','e.g. Ajio')}</div></div>
+  ${inp('hlink','Affiliate link',p.link,'https://...')}
+  <label>Short description (optional, shown in the details popup)<textarea id="f_hdesc" style="min-height:70px">${esc(p.desc)}</textarea></label>
+  <label class="ck"><input type="checkbox" id="f_hactive" ${p.active!==false?'checked':''}> Show on site</label>
+  <div><button class="b" onclick="saveH()">Save hero product</button> ${EH>=0?'<button class="b g" onclick="EH=-1;draw()">Cancel</button>':''}</div>
+  <div class="er" id="err"></div></div>
+  <h3>Hero products (${D.hero.length})</h3>
+  ${D.hero.map((x,i)=>`<div class="row"><div class="t"><div><b>${esc(x.name)}</b></div><small>${x.price?'₹'+esc(x.price):'no price'} · ${esc(x.platform||'Amazon')} · ${x.active===false?'Hidden':'Live'}</small></div><button class="b s g" onclick="mvH(${i})">Up</button><button class="b s g" onclick="EH=${i};draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delH(${i})">Delete</button></div>`).join('')||'<div class="note">No hero products yet, so featured products are shown.</div>'}`;
+}
+function hPick(){
+  const p=D.products.find(x=>x.id===$('f_hpick').value);if(!p)return;
+  $('f_hname').value=p.title||'';$('f_himage').value=p.image||'';$('f_hprice').value=p.price||'';$('f_hmrp').value=p.mrp||'';$('f_hlink').value=p.link||'';$('f_hdesc').value=p.deal||'';
+  const pl=p.platform||'Amazon',isC=!PLATS.includes(pl);
+  $('f_hplatform').value=isC?'Custom':pl;$('hcw').style.display=isC?'block':'none';if(isC)$('f_hcustom').value=pl;
+}
+function saveH(){
+  const o={name:val('hname'),image:val('himage'),images:$('f_himages').value.split('\n').map(x=>x.trim()).filter(Boolean),price:val('hprice'),mrp:val('hmrp'),platform:(val('hplatform')==='Custom'?(val('hcustom')||'Store'):val('hplatform')),link:val('hlink'),desc:val('hdesc'),active:$('f_hactive').checked};
+  if(!o.name||!o.image){err('Product name and main image are required.');return}
+  if(!/^https?:\/\//.test(o.link)){err('Affiliate link must start with https://');return}
+  if(o.price&&o.mrp&&+o.mrp<=+o.price)o.mrp='';
+  D.hero=D.hero||[];
+  if(EH>=0){o.id=D.hero[EH].id;D.hero[EH]=o}else{o.id='h'+Date.now();D.hero.push(o)}
+  EH=-1;persist();draw();
+}
+function mvH(i){if(i>0){const c=D.hero.splice(i,1)[0];D.hero.splice(i-1,0,c);persist();draw()}}
+function delH(i){if(confirm('Delete this hero product?')){D.hero.splice(i,1);EH=-1;persist();draw()}}
 /* ---------- Blog ---------- */
 function md(s,O){
   O=O||{};
@@ -474,7 +513,7 @@ function tabS(){
   const s=D.settings;
   return `<div class="f"><b>Header &amp; hero</b>
   ${inp('siteName','Site name',s.siteName,'KidsGift.in')}${inp('tagline','Tagline under logo',s.tagline)}${inp('topText','Top bar text (wrap words in *stars* to highlight)',s.topText)}
-  ${inp('introText','Hero small text',s.introText)}${inp('heroSub','Hero sub-text',s.heroSub)}${inp('btnText','Hero button text',s.btnText)}</div>
+  ${inp('heroLabel','Hero label (small text at the top of the hero)',s.heroLabel,'TOP PICKS')}</div>
   <div class="f" style="margin-top:12px"><b>Affiliate &amp; blog</b>
   ${inp('tag','Amazon Associates tag (e.g. kidsgift-21)',s.tag,'yourtag-21')}
   ${inp('blogUrl','Old blog link (Blogspot)',s.blogUrl)}
@@ -492,7 +531,7 @@ function tabS(){
   <div class="note">Only paste codes you trust. Use Google Analytics either here directly or inside Tag Manager, not both, or visits are counted twice. Codes load on the public site only, never in this admin.</div>
   <div class="er" id="err"></div><div><button class="b" onclick="saveS()">Save settings</button></div></div>`;
 }
-function saveS(){['siteName','tagline','topText','introText','heroSub','btnText','tag','blogUrl','siteUrl','subscribeUrl','gaId','gtmId','fbPixelId','headCode','bodyCode'].forEach(k=>D.settings[k]=val(k));persist();$('err').className='ok';err('Saved as draft. Use the Publish tab to make it live.')}
+function saveS(){['siteName','tagline','topText','heroLabel','tag','blogUrl','siteUrl','subscribeUrl','gaId','gtmId','fbPixelId','headCode','bodyCode'].forEach(k=>D.settings[k]=val(k));persist();$('err').className='ok';err('Saved as draft. Use the Publish tab to make it live.')}
 /* ---------- Redirects ---------- */
 function tabR(){
   const r=D.redirects||[];
@@ -566,19 +605,52 @@ async function putFile(c,path,obj){
   const w=await fetch(u,{method:'PUT',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!w.ok)throw new Error('Publish failed: '+w.status+(w.status===403||w.status===404?' (check token permission, repo name and path)':''));
 }
+async function ghGet(c,path){
+  const r=await fetch(`https://api.github.com/repos/${c.repo}/contents/${path.replace(/^\/+/,'')}?ref=${encodeURIComponent(c.branch)}`,{headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'}});
+  if(!r.ok)return null;
+  try{return decodeURIComponent(escape(atob((await r.json()).content.replace(/\s/g,''))))}catch(e){return null}
+}
+async function detectDir(c){
+  const t=await ghGet(c,'wrangler.jsonc');if(!t)return null;
+  const m=t.match(/"directory"\s*:\s*"([^"]*)"/);if(!m)return null;
+  const d=m[1].replace(/^\.\//,'').replace(/\/+$/,'');return d==='.'?'':d;
+}
+async function verifyLive(expected,m,note){
+  note=note||'';
+  const want=JSON.stringify(expected);
+  for(let i=0;i<24;i++){
+    try{const r=await fetch('products.json?v='+Date.now(),{cache:'no-store'});if(r.ok&&JSON.stringify(await r.json())===want){m.innerHTML='<span class="ok">'+note+'✅ Live on the site now.</span>';return}}catch(e){}
+    m.innerHTML='<span class="ok">'+note+'Published to GitHub. Waiting for Cloudflare to deploy... ('+(i*10)+'s)</span>';
+    await new Promise(r=>setTimeout(r,10000));
+  }
+  m.innerHTML='<span class="er">Saved on GitHub, but the site did not update within 4 minutes. Check Cloudflare → Workers &amp; Pages → offer → Deployments (the latest build may have failed). Also make sure the Path above points to the folder your site is served from.</span>';
+}
 async function pub(){
   const c=saveCfg(),m=$('pmsg');
   if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)||!c.token){m.innerHTML='<span class="er">Enter the repo (username/repo) and the token.</span>';return}
-  m.textContent='Publishing...';
-  const dir=c.path.replace(/[^/]*$/,'');
+  m.textContent='Checking...';
   try{
+    let note='';
+    const wd=await detectDir(c);
+    if(wd!==null){
+      const want=(wd?wd+'/':'')+'products.json';
+      if(c.path!==want){c.path=want;$('f_path').value=want;try{localStorage.setItem('gh',JSON.stringify(c))}catch(e){}note='Path corrected to <b>'+esc(want)+'</b> (read from wrangler.jsonc). ';}
+    }
+    const remote=await ghGet(c,c.path);
+    if(remote){let rj=null;try{rj=JSON.parse(remote)}catch(e){}
+      if(rj&&JSON.stringify(rj)!==JSON.stringify(LIVE)&&!confirm('The file on GitHub is different from what this admin loaded from the live site (a newer publish, another device, or a deploy still running).\n\nPublishing now will replace it with the data you see here. Continue?')){m.textContent='Cancelled.';return}
+    }
+    m.textContent='Publishing...';
+    const dir=c.path.replace(/[^/]*$/,'');
     await putFile(c,c.path,D);
     await putFile(c,dir+'blog.json',BL);
     await putFile(c,dir+'sitemap.xml',genSitemap());
     await putFile(c,dir+'robots.txt',genRobots());
     await putFile(c,dir+'_redirects',genRedirects());
-    try{localStorage.removeItem('draft');localStorage.removeItem('draftb')}catch(e){}
-    $('st').textContent='';m.innerHTML='<span class="ok">Published. The site updates in 1-2 minutes.</span>';
+    clearDraft();$('st').textContent='';
+    LIVE=JSON.parse(JSON.stringify(D));LIVEB=JSON.parse(JSON.stringify(BL));
+    m.innerHTML='<span class="ok">'+note+'Published to GitHub. Waiting for Cloudflare to deploy...</span>';
+    verifyLive(D,m,note);
   }catch(e){m.innerHTML='<span class="er">'+esc(e.message)+'</span>'}
 }
 async function upImg(el,t){
@@ -594,7 +666,7 @@ async function upImg(el,t){
   }catch(e){st.innerHTML='<span class="er">'+esc(e.message)+'</span>'}
 }
 function dl(n,o){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)+'\n'],{type:'application/json'}));a.download=n;a.click()}
-function resetD(){if(confirm('All unpublished changes will be lost. Continue?')){try{localStorage.removeItem('draft');localStorage.removeItem('draftb')}catch(e){}D=JSON.parse(JSON.stringify(LIVE));BL=JSON.parse(JSON.stringify(LIVEB));$('st').textContent='';draw()}}
+function resetD(){if(confirm('All unpublished changes will be lost. Continue?')){clearDraft();D=JSON.parse(JSON.stringify(LIVE));BL=JSON.parse(JSON.stringify(LIVEB));$('st').textContent='';draw()}}
 async function startApp(){
   const g=async u=>{try{const r=await fetch(u+'?v='+Date.now());if(!r.ok)throw 0;return await r.json()}catch(e){return null}};
   LIVE=(await g('products.json'))||{settings:{},categories:[],products:[]};
@@ -602,7 +674,11 @@ async function startApp(){
   const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
   const d=rd('draft'),db=rd('draftb');
   D=d||JSON.parse(JSON.stringify(LIVE));BL=db||JSON.parse(JSON.stringify(LIVEB));BL.posts=BL.posts||[];
-  if(d||db)$('st').textContent='Unpublished changes';draw();
+  if(d||db){$('st').textContent='Unpublished changes';$('dd').style.display='';
+    let base=null;try{base=localStorage.getItem('draftBase')}catch(e){}
+    if(base&&base!==JSON.stringify(LIVE)&&confirm('Your saved unpublished draft is from an OLDER version of the site (the live site has changed since). If you publish it, newer changes can be lost.\n\nDiscard the old draft and load the live data? (Recommended)')){clearDraft();D=JSON.parse(JSON.stringify(LIVE));BL=JSON.parse(JSON.stringify(LIVEB));$('st').textContent=''}
+  }
+  draw();
 }
 /* ---------- Login gate ---------- */
 const AH='7d8cb40ed7256f56470cb5b2cc72a3d286c7e2bab9b39342b7723c84d1d59d30',SALT='kidsgift-admin|';

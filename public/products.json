@@ -8,7 +8,8 @@
   "tagline": "TRUSTED KIDS GIFT GUIDE",
   "topText": "Handpicked gift ideas for every kid — *new picks every week*",
   "introText": "WELCOME TO",
-  "subscribeUrl": ""
+  "subscribeUrl": "",
+  "heroLabel": "TOP PICKS"
  },
  "categories": [
   {
@@ -2077,5 +2078,6 @@
  ],
  "posts": [],
  "banners": [],
- "redirects": []
+ "redirects": [],
+ "hero": []
 }
