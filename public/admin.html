@@ -59,7 +59,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <main id="m">Loading...</main>
 </div>
 <script>
-let D,BL,LIVE,LIVEB,T='p',E=-1,EC=-1,EB=-1,EP=-1,EH=-1,FS='',FQ=[];
+let HPID='',D,BL,LIVE,LIVEB,T='p',E=-1,EC=-1,EB=-1,EP=-1,EH=-1,FS='',FQ=[];
 const TABS={p:'Products',c:'Categories',h:'Hero',b:'Blog',r:'Redirects',s:'Settings',pub:'Publish'};
 const PLATS=['Amazon','Flipkart','Meesho','Myntra'];
 const ICONS=['gift','cake','gamepad','book','baby','rupee','party','heart','user','star','bag','bulb','package','pencil','palette','book2','dice','ball','bear','flask'];
@@ -73,7 +73,7 @@ const cfg=()=>{try{return JSON.parse(localStorage.getItem('gh')||'{}')}catch(e){
 const G=id=>D.categories.find(c=>c.id===id)||{subs:[]};
 function persist(){try{localStorage.setItem('draft',JSON.stringify(D));localStorage.setItem('draftb',JSON.stringify(BL));if(!localStorage.getItem('draftBase'))localStorage.setItem('draftBase',JSON.stringify(LIVE))}catch(e){}$('st').textContent='Unpublished changes';$('dd').style.display=''}
 function clearDraft(){try{['draft','draftb','draftBase'].forEach(k=>localStorage.removeItem(k))}catch(e){}$('dd').style.display='none'}
-function tab(k){T=k;E=EC=EB=EP=EH=-1;FQ=[];IT={};SIG='';ROWS=[];Object.keys(AUTO).forEach(x=>delete AUTO[x]);draw()}
+function tab(k){T=k;HPID='';E=EC=EB=EP=EH=-1;FQ=[];IT={};SIG='';ROWS=[];Object.keys(AUTO).forEach(x=>delete AUTO[x]);draw()}
 function draw(){
   $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${T===k?'on':''}" onclick="tab('${k}')">${v}</button>`).join('');
   $('m').innerHTML={p:tabP,c:tabC,h:tabH,b:tabB,r:tabR,s:tabS,pub:tabPub}[T]();
@@ -100,6 +100,12 @@ function tabP(){
   ${up('image','Upload needs the GitHub repo and token saved in the Publish tab.')}
   <div class="two">${inp('price','Offer price ₹',p.price,'499')}${inp('mrp','MRP ₹ (shows the discount)',p.mrp,'999')}</div>
   ${inp('deal','Offer text (optional)',p.deal,'Limited time deal')}
+  <details ${(p.slug||p.rating||p.desc||(p.highlights||[]).length||(p.images||[]).length)?'open':''}><summary><b>Product page details (optional): rating, description, highlights, more images</b></summary><div class="f" style="margin-top:8px;background:#fff;border:1px solid #e7e7ee">
+  <div class="two">${inp('rating','Star rating (0 to 5)',p.rating,'4.3')}${inp('reviews','Number of ratings',p.reviews,'1250')}</div>
+  <label>Description (shown on the product page)<textarea id="f_desc" style="min-height:90px">${esc(p.desc)}</textarea></label>
+  <label>Highlights (one per line)<textarea id="f_highlights" style="min-height:90px">${esc((p.highlights||[]).join('\n'))}</textarea></label>
+  <label>More images (one URL per line)<textarea id="f_images" style="min-height:70px">${esc((p.images||[]).join('\n'))}</textarea></label>
+  ${inp('slug','Page URL name (made from the product name if empty)',p.slug,'jumbo-crayon-box')}</div></details>
   <label>Badge<select id="f_badge">${['','Hot','Sale','New','Best','Offer'].map(b=>`<option value="${b}" ${p.badge===b?'selected':''}>${b||'None'}</option>`).join('')}</select></label>
   <label class="ck"><input type="checkbox" id="f_featured" ${p.featured?'checked':''}> Show in "Today's Trending Offers" on Home</label>
   <label class="ck"><input type="checkbox" id="f_active" ${p.active!==false?'checked':''}> Visible on site</label>
@@ -111,11 +117,18 @@ function tabP(){
   <div id="pl">${plistH()}</div>`;
 }
 function saveP(){
-  const o={title:val('title'),category:val('category'),sub:val('sub'),platform:(val('platform')==='Custom'?(val('pcustom')||'Store'):val('platform')),link:val('link'),image:val('image'),price:val('price'),mrp:val('mrp'),deal:val('deal'),badge:val('badge'),featured:$('f_featured').checked,active:$('f_active').checked};
+  const o={title:val('title'),category:val('category'),sub:val('sub'),platform:(val('platform')==='Custom'?(val('pcustom')||'Store'):val('platform')),link:val('link'),image:val('image'),price:val('price'),mrp:val('mrp'),deal:val('deal'),badge:val('badge'),featured:$('f_featured').checked,active:$('f_active').checked,desc:val('desc'),highlights:$('f_highlights').value.split('\n').map(x=>x.trim()).filter(Boolean),images:$('f_images').value.split('\n').map(x=>x.trim()).filter(Boolean),rating:val('rating'),reviews:val('reviews').replace(/\D/g,''),slug:val('slug')};
+  if(o.rating){const n=parseFloat(o.rating);if(!(n>0&&n<=5)){err('Star rating must be a number between 0 and 5.');return}o.rating=String(Math.round(n*10)/10)}
+  o.slug=uniqSlug(o.slug||o.title,E>=0?D.products[E].id:'');
   if(!o.title||!/^https?:\/\//.test(o.link)){err('Name and affiliate link (starting with https://) are required.');return}
   if(o.price&&o.mrp&&+o.mrp<=+o.price)o.mrp='';
   if(E>=0){o.id=D.products[E].id;D.products[E]=o}else{o.id='p'+Date.now();D.products.unshift(o)}
   E=-1;persist();draw();
+}
+function uniqSlug(base,selfId){
+  let s=slug(base)||'product',b=s,n=2;
+  const taken=x=>D.products.some(p=>p.id!==selfId&&p.slug===x)||(D.hero||[]).some(h=>h.id!==selfId&&h.slug===x);
+  while(taken(s))s=b+'-'+n++;return s;
 }
 function delDummies(){if(confirm('Delete all sample products? Your real products stay.')){D.products=D.products.filter(p=>!p.dummy);E=-1;persist();draw()}}
 function delP(i){if(confirm('Delete this product?')){D.products.splice(i,1);E=-1;persist();draw()}}
@@ -173,6 +186,7 @@ function tabH(){
   return `<div class="note"><b>Hero slider</b> is the rotating product ring at the top of every page. Visitors swipe left-right to rotate it (up-down still scrolls the page). Add the products you want to show, with a clear product photo. If this list is empty, your featured products are shown automatically.</div>
   <div class="f" style="margin-top:12px"><b>${EH>=0?'Edit hero product':'Add hero product'}</b>
   <div class="two"><select id="f_hpick"><option value="">Copy details from a product...</option>${D.products.filter(x=>!x.dummy).map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select><button class="b g s" onclick="hPick()">Fill from product</button></div>
+  ${HPID?`<div class="note">Linked to a product from your Products list: its page opens the full product details. Rating, description and highlights below are used only if you unlink by choosing another product or deleting this item.</div>`:''}
   ${inp('hname','Product name',p.name)}
   ${inp('himage','Main image URL (or upload below)',p.image,'https://... or images/toy.jpg')}${up('himage')}
   <label>More images (optional, one URL per line, shown as thumbnails in the details popup)<textarea id="f_himages" style="min-height:70px">${esc((p.images||[]).join('\n'))}</textarea></label>
@@ -181,26 +195,33 @@ function tabH(){
   <div id="hcw" style="display:${isC?'block':'none'}">${inp('hcustom','Custom platform name',isC?p.platform:'','e.g. Ajio')}</div></div>
   ${inp('hlink','Affiliate link',p.link,'https://...')}
   <label>Short description (optional, shown in the details popup)<textarea id="f_hdesc" style="min-height:70px">${esc(p.desc)}</textarea></label>
+  <details ${(p.rating||(p.highlights||[]).length||p.slug)?'open':''}><summary><b>Product page details (optional)</b></summary><div class="f" style="margin-top:8px;background:#fff;border:1px solid #e7e7ee">
+  <div class="two">${inp('hrating','Star rating (0 to 5)',p.rating,'4.3')}${inp('hreviews','Number of ratings',p.reviews,'1250')}</div>
+  <label>Highlights (one per line)<textarea id="f_hhl" style="min-height:80px">${esc((p.highlights||[]).join('\n'))}</textarea></label>
+  ${inp('hslug','Page URL name (made from the name if empty)',p.slug,'wooden-puzzle-set')}</div></details>
   <label class="ck"><input type="checkbox" id="f_hactive" ${p.active!==false?'checked':''}> Show on site</label>
-  <div><button class="b" onclick="saveH()">Save hero product</button> ${EH>=0?'<button class="b g" onclick="EH=-1;draw()">Cancel</button>':''}</div>
+  <div><button class="b" onclick="saveH()">Save hero product</button> ${EH>=0?'<button class="b g" onclick="EH=-1;HPID=\'\';draw()">Cancel</button>':''}</div>
   <div class="er" id="err"></div></div>
   <h3>Hero products (${D.hero.length})</h3>
-  ${D.hero.map((x,i)=>`<div class="row"><div class="t"><div><b>${esc(x.name)}</b></div><small>${x.price?'₹'+esc(x.price):'no price'} · ${esc(x.platform||'Amazon')} · ${x.active===false?'Hidden':'Live'}</small></div><button class="b s g" onclick="mvH(${i})">Up</button><button class="b s g" onclick="EH=${i};draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delH(${i})">Delete</button></div>`).join('')||'<div class="note">No hero products yet, so featured products are shown.</div>'}`;
+  ${D.hero.map((x,i)=>`<div class="row"><div class="t"><div><b>${esc(x.name)}</b></div><small>${x.price?'₹'+esc(x.price):'no price'} · ${esc(x.platform||'Amazon')} · ${x.active===false?'Hidden':'Live'}</small></div><button class="b s g" onclick="mvH(${i})">Up</button><button class="b s g" onclick="EH=${i};HPID=D.hero[${i}].pid||'';draw();scrollTo(0,0)">Edit</button><button class="b s r" onclick="delH(${i})">Delete</button></div>`).join('')||'<div class="note">No hero products yet, so featured products are shown.</div>'}`;
 }
 function hPick(){
   const p=D.products.find(x=>x.id===$('f_hpick').value);if(!p)return;
-  $('f_hname').value=p.title||'';$('f_himage').value=p.image||'';$('f_hprice').value=p.price||'';$('f_hmrp').value=p.mrp||'';$('f_hlink').value=p.link||'';$('f_hdesc').value=p.deal||'';
+  HPID=p.id;$('f_hname').value=p.title||'';$('f_hrating').value=p.rating||'';$('f_hreviews').value=p.reviews||'';$('f_hhl').value=(p.highlights||[]).join('\n');$('f_himage').value=p.image||'';$('f_hprice').value=p.price||'';$('f_hmrp').value=p.mrp||'';$('f_hlink').value=p.link||'';$('f_hdesc').value=p.deal||'';
   const pl=p.platform||'Amazon',isC=!PLATS.includes(pl);
   $('f_hplatform').value=isC?'Custom':pl;$('hcw').style.display=isC?'block':'none';if(isC)$('f_hcustom').value=pl;
 }
 function saveH(){
-  const o={name:val('hname'),image:val('himage'),images:$('f_himages').value.split('\n').map(x=>x.trim()).filter(Boolean),price:val('hprice'),mrp:val('hmrp'),platform:(val('hplatform')==='Custom'?(val('hcustom')||'Store'):val('hplatform')),link:val('hlink'),desc:val('hdesc'),active:$('f_hactive').checked};
+  const o={name:val('hname'),image:val('himage'),images:$('f_himages').value.split('\n').map(x=>x.trim()).filter(Boolean),price:val('hprice'),mrp:val('hmrp'),platform:(val('hplatform')==='Custom'?(val('hcustom')||'Store'):val('hplatform')),link:val('hlink'),desc:val('hdesc'),active:$('f_hactive').checked,rating:val('hrating'),reviews:val('hreviews').replace(/\D/g,''),highlights:$('f_hhl').value.split('\n').map(x=>x.trim()).filter(Boolean),slug:val('hslug')};
+  if(HPID)o.pid=HPID;
+  if(o.rating){const n=parseFloat(o.rating);if(!(n>0&&n<=5)){err('Star rating must be a number between 0 and 5.');return}o.rating=String(Math.round(n*10)/10)}
   if(!o.name||!o.image){err('Product name and main image are required.');return}
   if(!/^https?:\/\//.test(o.link)){err('Affiliate link must start with https://');return}
   if(o.price&&o.mrp&&+o.mrp<=+o.price)o.mrp='';
   D.hero=D.hero||[];
+  o.slug=uniqSlug(o.slug||o.name,EH>=0?D.hero[EH].id:'');
   if(EH>=0){o.id=D.hero[EH].id;D.hero[EH]=o}else{o.id='h'+Date.now();D.hero.push(o)}
-  EH=-1;persist();draw();
+  EH=-1;HPID='';persist();draw();
 }
 function mvH(i){if(i>0){const c=D.hero.splice(i,1)[0];D.hero.splice(i-1,0,c);persist();draw()}}
 function delH(i){if(confirm('Delete this hero product?')){D.hero.splice(i,1);EH=-1;persist();draw()}}
@@ -568,6 +589,10 @@ function genSitemap(){
   if(act.some(p=>p.badge||p.deal||(+p.mrp>+p.price&&+p.price>0)))add('/deals',today);
   if(live.length)add('/blog',live.map(p=>p.date||'').sort().pop()||today);
   live.forEach(p=>add('/blog/'+encodeURIComponent(p.slug),p.date||today));
+  const SLm={},addS=(it,title)=>{let s=sg(it.slug||title)||'item-'+it.id,b=s,n=2;while(SLm[s])s=b+'-'+n++;SLm[s]=it;it._s=s};
+  D.products.filter(p=>p.active!==false).forEach(p=>addS(p,p.title));
+  (D.hero||[]).filter(h=>h.active!==false).forEach(h=>{const l=h.pid&&D.products.find(p=>p.id===h.pid&&p.active!==false);if(!l)addS(h,h.name)});
+  Object.keys(SLm).forEach(k=>{if(!SLm[k].dummy)add('/product/'+encodeURIComponent(k),today)});
   D.categories.forEach(c=>{
     if(!act.some(p=>p.category===c.id))return;
     add('/category/'+encodeURIComponent(c.id),today);

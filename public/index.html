@@ -278,16 +278,16 @@ a.chip{text-decoration:none;display:inline-block}
 @media(min-width:900px){.sltr{gap:16px}.sltr .pc{flex-basis:calc((100% - 64px)/5)}.h1c{font-size:34px}.crow{padding-top:40px}}
 .chw{position:relative;margin-bottom:14px}.chw .chips{margin-bottom:0;position:relative}
 @media(min-width:900px){.chw .ca{width:36px;height:36px}.chw .ca.pv{left:-8px}.chw .ca.nx{right:-8px}}
-#hero{position:relative;background:radial-gradient(ellipse 70% 90% at 50% 0,#4b2a3d 0,#1c1424 48%,#101014 85%);color:#fff;overflow:hidden}
+#hero{position:relative;z-index:0;isolation:isolate;background:radial-gradient(ellipse 70% 90% at 50% 0,#4b2a3d 0,#1c1424 48%,#101014 85%);color:#fff;overflow:hidden}
 #hero[hidden]{display:none}
-.h3s{position:relative;height:clamp(470px,72vh,640px);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;overscroll-behavior-x:contain}
+.h3s{position:relative;height:500px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;overscroll-behavior-x:contain}
 .h3s.dg{cursor:grabbing}
 .h3s:focus-visible{outline:3px solid #2f80ed;outline-offset:-3px}
 .h3k{position:absolute;top:18px;left:clamp(14px,4vw,64px);font-size:12px;font-weight:800;letter-spacing:.3em;color:#ffb98f;z-index:30}
 .h3hint{position:absolute;top:18px;right:clamp(14px,4vw,64px);font-size:12px;color:#cfc6dd;z-index:30;display:none;transition:opacity .3s}
 @media(pointer:coarse){.h3hint{display:block}}
 .h3glow{position:absolute;left:50%;top:60%;width:80%;height:34%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(255,107,53,.28),transparent 70%);pointer-events:none}
-.h3it{position:absolute;left:50%;top:43%;border:0;padding:0;background:none;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);cursor:pointer;will-change:transform,opacity;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.h3it{position:absolute;left:50%;top:41%;border:0;padding:0;background:none;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);cursor:pointer;will-change:transform,opacity;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .h3c{display:block;width:100%;height:100%;border-radius:22px;background:#fff;box-shadow:0 26px 50px rgba(0,0,0,.5);overflow:hidden}
 .h3c img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
 .h3i{position:absolute;left:0;right:0;bottom:20px;text-align:center;z-index:40;padding:0 16px;transition:opacity .18s,transform .18s}
@@ -299,20 +299,27 @@ a.chip{text-decoration:none;display:inline-block}
 .h3d{background:none;border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:99px;padding:10px 20px;font-weight:600;font-size:14px;margin-left:8px;cursor:pointer}
 .h3a{position:absolute;top:40%;z-index:45;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.93);color:var(--ink);display:none;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .h3a svg{width:22px;height:22px}.h3a.pv{left:clamp(10px,3vw,40px)}.h3a.nx{right:clamp(10px,3vw,40px)}
-@media(min-width:900px){.h3a{display:grid}.h3s{height:clamp(500px,76vh,680px)}}
-#hdlg{border:0;padding:14px;margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;background:#f6f5f1;color:var(--ink)}
-#hdlg[open]{display:grid;grid-template-columns:1fr minmax(320px,520px);gap:14px}
-.hdv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0}
-#hbig{width:min(100%,72vh);max-height:66vh;object-fit:contain;border-radius:20px;background:#fff}
-.hdt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.hdt button{width:74px;height:74px;border:2px solid transparent;border-radius:14px;padding:4px;background:#fff;cursor:pointer}
-.hdt button[aria-pressed=true]{border-color:var(--o)}.hdt img{width:100%;height:100%;object-fit:contain}
-#hdlg aside{background:#1b1424;color:#fff;border-radius:28px;padding:24px;overflow:auto}
-#hdlg h2{margin:0 0 8px;font-size:1.4rem;line-height:1.2}
-.hdpr{font-size:1.2rem;font-weight:700;color:#ffb98f;margin-bottom:10px}.hdpr s{color:#b8aec6;font-weight:500;font-size:.95rem;margin:0 6px}.hdpr em{color:#46e0a0;font-style:normal;font-size:.95rem}
-#hdd{color:#d6cde4;line-height:1.6;margin:0 0 18px}
-.hdx{float:right;border:0;border-radius:99px;padding:10px 18px;background:#fff;color:var(--ink);cursor:pointer;font-weight:600}
-@media(max-width:760px){#hdlg[open]{display:block;overflow:auto}#hbig{max-height:42vh}#hdlg aside{margin-top:14px}}
+@media(min-width:900px){.h3a{display:grid}.h3s{height:clamp(520px,78vh,700px)}}
+.stars{--r:0;display:inline-block;font-size:14px;letter-spacing:1px;line-height:1;background:linear-gradient(90deg,#f5a623 calc(var(--r)/5*100%),#d6d6de 0);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.stars:before{content:"★★★★★"}
+.rt{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);line-height:1}
+.rt b{color:var(--ink);font-weight:700}
+.h3r .rt{justify-content:center;color:#d6cde4;margin:6px 0 0;font-size:13px}.h3r .rt b{color:#fff}.h3r .stars{font-size:15px;background:linear-gradient(90deg,#ffc247 calc(var(--r)/5*100%),#5b4f6e 0);-webkit-background-clip:text;background-clip:text}
+.pla{display:block;color:inherit;text-decoration:none}
+.pdg{display:grid;gap:22px}
+.pdv{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pdb{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid var(--bd);border-radius:20px}
+.pdt{display:flex;gap:8px;flex-wrap:wrap}
+.pdt button{width:64px;height:64px;border:2px solid transparent;border-radius:12px;padding:3px;background:#fff;cursor:pointer;box-shadow:0 0 0 1px var(--bd)}
+.pdt button.on{border-color:var(--o)}.pdt img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+.pdi{min-width:0}.pdi .rt{margin:8px 0 0;font-size:14px}.pdi .stars{font-size:18px}
+.pdp{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:30px;font-weight:800}
+.pdp s{font-size:17px;color:var(--mut);font-weight:500}.pdp em{font-style:normal;color:#1aa456;font-size:17px;font-weight:700}
+a.pbuy{display:inline-block;width:auto;margin-top:4px;padding:14px 36px;font-size:16px;border-radius:12px}
+.pdh2{font-size:20px;margin:26px 0 8px;font-weight:800}
+.pdh{padding-left:22px;margin:0}.pdh li{margin:7px 0}
+.pdd p{margin:0 0 12px;line-height:1.7}
+@media(min-width:900px){.pdg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}.pdv{position:sticky;top:150px}.pdp{font-size:34px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -336,10 +343,6 @@ a.chip{text-decoration:none;display:inline-block}
   <button data-v="cats" onclick="go('cats','')"><span id="n4"></span>Categories</button>
   <button data-v="blog" onclick="blogGo()"><span id="n5"></span>Blog</button>
 </nav>
-<dialog id="hdlg" aria-labelledby="hdn">
-<div class="hdv"><img id="hbig" alt=""><div class="hdt" id="hdt"></div></div>
-<aside><button id="hdc" class="hdx" type="button">Close</button><h2 id="hdn"></h2><div id="hdp" class="hdpr"></div><p id="hdd"></p><a id="hdb" class="h3b" target="_blank" rel="sponsored nofollow noopener"></a></aside>
-</dialog>
 <script>
 let D={settings:{},categories:[],products:[]},view='home',cat='',sub='',q='',POSTS=null,BP=[],PS='';
 const IC={
@@ -382,14 +385,28 @@ const G=id=>D.categories.find(c=>c.id===id)||{};
 function link(u){try{const x=new URL(u),t=D.settings.tag;if(t&&/(^|\.)amazon\./.test(x.hostname)&&(!x.searchParams.has('tag')||/^yourtag/i.test(x.searchParams.get('tag'))))x.searchParams.set('tag',t);return x.href}catch(e){return u}}
 const plat=p=>p.platform||'Amazon';
 const PH='images/placeholder.svg';
+const fmtN=n=>{n=+n;return n>=1000?(Math.round(n/100)/10)+'k':(n>0?String(n):'')};
+const rOK=x=>+x.rating>0&&+x.rating<=5;
+const ratingHTML=x=>rOK(x)?`<div class="rt"><span class="stars" style="--r:${+x.rating}" role="img" aria-label="Rated ${+x.rating} out of 5"></span><b>${(+x.rating).toFixed(1)}</b>${+x.reviews>0?`<span>(${fmtN(x.reviews)})</span>`:''}</div>`:'';
+let SLUGS={};
+function buildSlugs(){
+  SLUGS={};
+  const add=(kind,it,title)=>{let s=slugf(it.slug||title)||kind+'-'+it.id,b=s,n=2;while(SLUGS[s])s=b+'-'+n++;SLUGS[s]={kind,it};it._slug=s};
+  (D.products||[]).filter(p=>p.active!==false).forEach(p=>add('prod',p,p.title));
+  (D.hero||[]).filter(h=>h.active!==false).forEach(h=>{
+    const linked=h.pid&&(D.products||[]).find(p=>p.id===h.pid&&p.active!==false);
+    if(linked)h._slug=linked._slug;else add('hero',h,h.name);
+  });
+}
 const enc=encodeURIComponent;
 const slugf=x=>String(x).toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const findSub=(c,sl)=>((c&&c.subs)||[]).find(x=>slugf(x)===sl)||'';
 const catUrl=(id,sb)=>'/category/'+enc(id)+(sb?'/'+slugf(sb):'');
 function pcard(p){
+  const L=x=>(p._slug&&!p.dummy)?`<a class="pla" href="/product/${enc(p._slug)}">${x}</a>`:x;
   const o=off(p),img=p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PH}';this.className='ph'">`:`<img class="ph" src="${PH}" alt="${esc(p.title)}" loading="lazy">`;
-  return `<article class="pc"><div class="pi">${img}${p.badge?`<span class="tg">${esc(p.badge)}</span>`:p.dummy?'<span class="tg tgs">Sample</span>':''}</div>
-  <div class="pb"><h3>${esc(p.title)}</h3><div class="pr">${p.price?`<b>₹${esc(p.price)}</b>${o?`<s>₹${esc(p.mrp)}</s><em>${o}% off</em>`:''}`:'<span class="cp">Check price on '+esc(plat(p))+'</span>'}</div>${p.deal?`<div class="dl">${esc(p.deal)}</div>`:''}
+  return `<article class="pc">${L(`<div class="pi">${img}${p.badge?`<span class="tg">${esc(p.badge)}</span>`:p.dummy?'<span class="tg tgs">Sample</span>':''}</div>`)}
+  <div class="pb"><h3>${L(esc(p.title))}</h3>${ratingHTML(p)}<div class="pr">${p.price?`<b>₹${esc(p.price)}</b>${o?`<s>₹${esc(p.mrp)}</s><em>${o}% off</em>`:''}`:'<span class="cp">Check price on '+esc(plat(p))+'</span>'}</div>${p.deal?`<div class="dl">${esc(p.deal)}</div>`:''}
   <a class="bb" href="${esc(link(p.link))}" target="_blank" rel="sponsored nofollow noopener">Buy on ${esc(plat(p))}</a></div></article>`;
 }
 const plist=a=>a.length?`<div class="pg">${a.map(pcard).join('')}</div>`:'<div class="empty">No deals here yet. Please check back soon!</div>';
@@ -592,6 +609,33 @@ function postView(){
    <div class="sbx cta2"><h3>Today's Trending Offers</h3><p>Hand-picked kids gifts with the best prices.</p><a class="pill" href="/deals">See deals</a></div>
   </aside></div></section>`;
 }
+function pageData(ent){
+  const it=ent.it,isP=ent.kind==='prod';
+  const hl=Array.isArray(it.highlights)?it.highlights:String(it.highlights||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  return{name:isP?it.title:it.name,image:it.image||PH,images:[it.image||PH].concat(it.images||[]).filter(Boolean),price:it.price,mrp:it.mrp,platform:it.platform,link:it.link,desc:it.desc||(isP?it.deal:'')||'',highlights:hl,rating:it.rating,reviews:it.reviews,category:isP?it.category:'',dummy:!!it.dummy,id:it.id};
+}
+function pdShow(btn,src){document.getElementById('pdb').src=src;document.querySelectorAll('.pdt button').forEach(b=>b.classList.toggle('on',b===btn))}
+function productView(){
+  const ent=SLUGS[PS];
+  if(!ent){SE={title:'Product not found | KidsGift',noindex:true,path:'/'};return `<section class="wrap sec" id="main"><div class="empty">This product was not found. <a class="mb" href="/category">Browse categories</a></div></section>`}
+  const x=pageData(ent),g=G(x.category),shots=[...new Set(x.images)];
+  const path='/product/'+enc(PS),can=SITE()+path;
+  const dsc=(x.desc||('Check the latest price and details of '+x.name+' on '+plat(x)+'.')).replace(/\s+/g,' ').slice(0,160);
+  SE={title:x.name+' | KidsGift',desc:dsc,path,image:x.image,noindex:x.dummy};
+  ld({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:SITE()+'/'}].concat(g.id?[{'@type':'ListItem',position:2,name:g.name,item:SITE()+catUrl(g.id)}]:[]).concat([{'@type':'ListItem',position:g.id?3:2,name:x.name,item:can}])});
+  ld({'@context':'https://schema.org','@type':'Product',name:x.name,image:shots.map(u=>/^https?:/i.test(u)?u:SITE()+'/'+u.replace(/^\/+/,'')),description:dsc});
+  const rel=(ent.kind==='prod'?act().filter(p=>p.category===x.category&&p.id!==x.id&&!p.dummy):act().filter(p=>!p.dummy)).slice(0,10);
+  const paras=x.desc?x.desc.split(/\n\s*\n/).map(t=>`<p>${esc(t.trim()).replace(/\n/g,'<br>')}</p>`).join(''):'';
+  return `<section class="wrap sec" id="main"><div class="crumb"><a href="/">Home</a> › ${g.id?`<a href="${catUrl(g.id)}">${esc(g.name)}</a> › `:''}${esc(x.name)}</div>
+  <div class="pdg"><div class="pdv"><img class="pdb" id="pdb" src="${esc(shots[0]||PH)}" alt="${esc(x.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PH}'">${shots.length>1?`<div class="pdt">${shots.map((u,i)=>`<button type="button" class="${i?'':'on'}" onclick="pdShow(this,'${esc(u).replace(/'/g,"&#39;")}')" aria-label="Image ${i+1}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"></button>`).join('')}</div>`:''}</div>
+  <div class="pdi"><h1 class="h1c">${esc(x.name)}</h1>${ratingHTML(x)}
+  <div class="pdp">${x.price?`₹${esc(x.price)}${off(x)?` <s>₹${esc(x.mrp)}</s> <em>${off(x)}% off</em>`:''}`:`<span class="cp">Check price on ${esc(plat(x))}</span>`}</div>
+  <a class="bb pbuy" href="${esc(link(x.link))}" target="_blank" rel="sponsored nofollow noopener">Buy on ${esc(plat(x))}</a>
+  <div class="aff" style="margin-top:14px">Price and availability can change on ${esc(plat(x))}. We may earn a small commission if you buy through our link, at no extra cost to you.</div>
+  ${x.highlights.length?`<h2 class="pdh2">Highlights</h2><ul class="pdh">${x.highlights.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`:''}
+  ${paras?`<h2 class="pdh2">About this product</h2><div class="pdd">${paras}</div>`:''}</div></div></section>
+  ${rel.length?`<section class="wrap crow"><div class="sh"><div><h2>${g.id?'More in '+esc(g.name):'You may also like'}</h2></div></div>${slider('r-rel',rel)}</section>`:''}`;
+}
 function blogsView(){
   return `<section class="wrap sec" id="main"><div class="sh"><div><h2>Blog</h2><p class="ss">Gift guides and ideas for every age.</p></div></div>${BP.length?`<div class="bg">${BP.map(p=>postCard({title:p.title,link:pq(p),image:p.image,tag:p.tag,own:1})).join('')}</div>`:'<div class="empty">No posts yet. Please check back soon.</div>'}</section>`;
 }
@@ -661,10 +705,10 @@ const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').
 const RING={items:[],ring:[],M:0,pos:0,target:0,raf:0,last:0,dragging:false,touched:false,front:-1,els:[],stage:null,info:null,W:0,H:0,rx:0,step:1,moved:0,vis:true,timer:0};
 function heroItems(){
   const h=(D.hero||[]).filter(x=>x.active!==false&&x.image);
-  if(h.length)return h.map(x=>({name:x.name,image:x.image,images:[x.image].concat(x.images||[]),price:x.price,mrp:x.mrp,platform:x.platform,link:x.link,desc:x.desc||''}));
+  if(h.length)return h.map(x=>({name:x.name,image:x.image,price:x.price,mrp:x.mrp,platform:x.platform,link:x.link,rating:x.rating,reviews:x.reviews,page:x._slug||''}));
   const A=act();let src=A.filter(p=>!p.dummy&&p.featured);if(!src.length)src=A.filter(p=>!p.dummy);
   if(!src.length){const seen={};src=A.filter(p=>p.dummy&&!seen[p.category]&&(seen[p.category]=1))}
-  return src.slice(0,10).map(p=>({name:p.title,image:p.image||PH,images:[p.image||PH],price:p.price,mrp:p.mrp,platform:p.platform,link:p.link,desc:p.deal||''}));
+  return src.slice(0,10).map(p=>({name:p.title,image:p.image||PH,price:p.price,mrp:p.mrp,platform:p.platform,link:p.link,rating:p.rating,reviews:p.reviews,page:p.dummy?'':(p._slug||'')}));
 }
 const priceHTML=it=>it.price?`₹${esc(it.price)}${off(it)?` <s>₹${esc(it.mrp)}</s> <em>${off(it)}% off</em>`:''}`:'Check price on '+esc(plat(it));
 function initHero(){
@@ -679,9 +723,9 @@ function initHero(){
   <span class="h3k">${esc(D.settings.heroLabel||'TOP PICKS')}</span><span class="h3hint" id="h3h">◀ swipe ▶</span><div class="h3glow"></div>
   ${RING.ring.map((k,i)=>`<button class="h3it" type="button" tabindex="-1" data-i="${i}" aria-label="${esc(items[k].name)}"><span class="h3c"><img src="${esc(items[k].image)}" alt="" decoding="async" draggable="false" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PH}'"></span></button>`).join('')}
   <button class="h3a pv" type="button" aria-label="Previous">${svg('left')}</button><button class="h3a nx" type="button" aria-label="Next">${svg('right')}</button>
-  <div class="h3i" id="h3i"><div class="h3n"></div><div class="h3p"></div><a class="h3b" target="_blank" rel="sponsored nofollow noopener"></a><button class="h3d" type="button">Details</button></div></div>`;
+  <div class="h3i" id="h3i"><div class="h3n"></div><div class="h3r"></div><div class="h3p"></div><a class="h3b" target="_blank" rel="sponsored nofollow noopener"></a><button class="h3d" type="button">View details</button></div></div>`;
   const st=RING.stage=host.firstElementChild;RING.info=st.querySelector('.h3i');RING.els=[...st.querySelectorAll('.h3it')];
-  const measure=()=>{RING.W=st.clientWidth;RING.H=st.clientHeight;const s=Math.min(RING.W*.54,RING.H*.5);st.style.setProperty('--s',s+'px');RING.rx=Math.min(RING.W*.4,520);RING.step=Math.max(80,RING.W*.2)};
+  const measure=()=>{RING.W=st.clientWidth;RING.H=st.clientHeight;const s=Math.min(RING.W*.62,RING.H*.56);st.style.setProperty('--s',s+'px');RING.rx=Math.min(RING.W*.34,s*1.04);RING.step=Math.max(80,RING.W*.2)};
   measure();ringLayout();
   if(window.ResizeObserver)new ResizeObserver(()=>{measure();ringLayout()}).observe(st);
   if(window.IntersectionObserver)new IntersectionObserver(e=>{RING.vis=e[0].isIntersecting}).observe(st);
@@ -716,18 +760,18 @@ function initHero(){
   st.addEventListener('keydown',e=>{
     if(e.key==='ArrowLeft'){e.preventDefault();RING.touched=true;RING.target=Math.round(RING.target)-1;ringKick()}
     else if(e.key==='ArrowRight'){e.preventDefault();RING.touched=true;RING.target=Math.round(RING.target)+1;ringKick()}
-    else if(e.key==='Enter'||e.key===' '){if(e.target===st){e.preventDefault();openHero(RING.front)}}
+    else if(e.key==='Enter'||e.key===' '){if(e.target===st){e.preventDefault();heroGo(RING.front)}}
   });
   st.querySelector('.pv').onclick=()=>{RING.touched=true;RING.target=Math.round(RING.target)-1;ringKick()};
   st.querySelector('.nx').onclick=()=>{RING.touched=true;RING.target=Math.round(RING.target)+1;ringKick()};
-  st.querySelector('.h3d').onclick=()=>openHero(RING.front);
+  st.querySelector('.h3d').onclick=()=>heroGo(RING.front);
   RING.els.forEach((el,i)=>el.addEventListener('click',()=>{
     if(RING.moved>6)return;
     let dl=((i-RING.pos)%M+M)%M;if(dl>M/2)dl-=M;
-    if(Math.abs(dl)<.5)openHero(i);else{RING.touched=true;RING.target=Math.round(RING.pos+dl);ringKick()}
+    if(Math.abs(dl)<.5)heroGo(i);else{RING.touched=true;RING.target=Math.round(RING.pos+dl);ringKick()}
   }));
   if(!calm)RING.timer=setInterval(()=>{
-    if(RING.touched||!RING.vis||document.hidden||document.getElementById('hdlg').open)return;
+    if(RING.touched||!RING.vis||document.hidden)return;
     RING.target=Math.round(RING.target)+1;ringKick();
   },4500);
 }
@@ -745,7 +789,7 @@ function ringLayout(){
 function ringInfo(it){
   const el=RING.info;if(!el)return;
   const set=()=>{
-    el.querySelector('.h3n').textContent=it.name;el.querySelector('.h3p').innerHTML=priceHTML(it);
+    el.querySelector('.h3n').textContent=it.name;el.querySelector('.h3r').innerHTML=ratingHTML(it);el.querySelector('.h3p').innerHTML=priceHTML(it);
     const b=el.querySelector('.h3b');b.href=link(it.link);b.textContent='Buy on '+plat(it);el.classList.remove('sw');
   };
   if(RING.first===undefined||calm){RING.first=1;set();return}
@@ -764,22 +808,10 @@ function ringKick(){
   const h=document.getElementById('h3h');if(h)h.style.opacity=0;
   if(!RING.raf){RING.last=performance.now();RING.raf=requestAnimationFrame(ringFrame)}
 }
-function openHero(k){
+function heroGo(k){
   const it=RING.items[RING.ring[k<0?0:k]];if(!it)return;
-  const dlg=document.getElementById('hdlg'),$$=id=>document.getElementById(id);
-  const shots=[...new Set(it.images.filter(Boolean))];
-  $$('hdn').textContent=it.name;$$('hdp').innerHTML=priceHTML(it);$$('hdd').textContent=it.desc||'';$$('hdd').hidden=!it.desc;
-  const b=$$('hdb');b.href=link(it.link);b.textContent='Buy on '+plat(it);
-  const big=$$('hbig');big.src=shots[0]||PH;big.alt=it.name;
-  $$('hdt').replaceChildren(...(shots.length>1?shots:[]).map((src,n)=>{
-    const t=document.createElement('button');t.type='button';t.setAttribute('aria-pressed',n===0);t.innerHTML=`<img src="${esc(src)}" alt="View ${n+1}" referrerpolicy="no-referrer">`;
-    t.onclick=()=>{big.src=src;[...$$('hdt').children].forEach(c=>c.setAttribute('aria-pressed',c===t))};return t;
-  }));
-  dlg.showModal();document.body.style.overflow='hidden';
+  if(it.page){routeFrom('/product/'+enc(it.page),'');render('top')}else window.open(link(it.link),'_blank','noopener');
 }
-document.getElementById('hdc').onclick=()=>document.getElementById('hdlg').close();
-document.getElementById('hdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
-document.getElementById('hdlg').addEventListener('close',()=>{document.body.style.overflow=''});
 /* ---------- routing (clean URLs) ---------- */
 let NOP=true;
 function routeFrom(pathname,search){
@@ -789,6 +821,7 @@ function routeFrom(pathname,search){
   else if(p==='/blog')view='blogs';
   else if(p==='/deals')view='deals';
   else if(p==='/category')view='cats';
+  else if(m=p.match(/^\/product\/([^\/]+)$/)){view='product';PS=decodeURIComponent(m[1])}
   else if(m=p.match(/^\/category\/([^\/]+)(?:\/([^\/]+))?$/)){view='cats';cat=decodeURIComponent(m[1]);sub=m[2]?findSub(G(cat),decodeURIComponent(m[2])):''}
   else if(U.get('p')){view='post';PS=U.get('p')}
   else if(U.has('blog'))view='blogs';
@@ -798,6 +831,7 @@ function routeFrom(pathname,search){
 }
 function urlFor(){
   if(view==='post')return '/blog/'+enc(PS);
+  if(view==='product')return '/product/'+enc(PS);
   if(view==='blogs')return '/blog';
   if(view==='deals')return '/deals';
   if(view==='cats')return cat?catUrl(cat,sub):'/category';
@@ -808,7 +842,7 @@ function syncUrl(){
   if(cur===u)return;
   try{(NOP?history.replaceState:history.pushState).call(history,{},'',u)}catch(e){}
 }
-function tgt(){return view==='home'?'top':view==='cats'?(cat?'plist':'catsec'):'main'}
+function tgt(){return view==='home'||view==='product'?'top':view==='cats'?(cat?'plist':'catsec'):'main'}
 document.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const a=e.target.closest&&e.target.closest('a[href]');
@@ -816,7 +850,7 @@ document.addEventListener('click',e=>{
   let u;try{u=new URL(a.href,location.href)}catch(x){return}
   if(u.origin!==location.origin)return;
   const p=u.pathname.replace(/\/+$/,'')||'/';
-  if(!(p==='/'||p==='/deals'||p==='/blog'||p==='/category'||/^\/(blog|category)\//.test(p)))return;
+  if(!(p==='/'||p==='/deals'||p==='/blog'||p==='/category'||/^\/(blog|category|product)\//.test(p)))return;
   if(p==='/'&&u.search&&!/^\?(p|blog|c|deals|q)\b/.test(u.search))return;
   e.preventDefault();
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -861,7 +895,7 @@ function render(t){
     ${catRows(A)}
     <section class="wrap sec"><div class="promo"><span>Today's best offers on Amazon</span><a class="mb" href="/deals">More →</a></div></section>
     <section class="wrap sec" id="blog"><div class="sh"><div><h2>Latest from the Blog</h2><p class="ss">Gift guides and ideas for every age.</p></div><a class="mb" id="allp" href="${BP.length?'/blog':esc(D.settings.blogUrl||'#')}"${BP.length?'':' target="_blank" rel="noopener"'}>All posts →</a></div><div id="posts">${postsHTML()}</div></section>`;
-  }else if(view==='post'){h+=postView()}else if(view==='blogs'){SE={title:'Blog: Kids Gift Guides & Ideas | KidsGift',desc:'Gift guides, toy ideas and smart buying tips for every age, with the best Amazon deals for kids.',path:'/blog',noindex:!BP.length};h+=blogsView()}else if(view==='search'){
+  }else if(view==='product'){h+=productView()}else if(view==='post'){h+=postView()}else if(view==='blogs'){SE={title:'Blog: Kids Gift Guides & Ideas | KidsGift',desc:'Gift guides, toy ideas and smart buying tips for every age, with the best Amazon deals for kids.',path:'/blog',noindex:!BP.length};h+=blogsView()}else if(view==='search'){
     SE={title:'Search | KidsGift',noindex:true,path:'/'};
     h+=`<section class="wrap sec" id="main"><div class="sh"><h2>Search</h2></div><input class="q" id="q" type="search" placeholder="Search gifts, toys, ideas..." value="${esc(q)}" oninput="q=this.value;res()"><div id="res" style="margin-top:16px"></div></section>`;
   }else if(view==='deals'){
@@ -872,6 +906,7 @@ function render(t){
   h+=footer();
   $('#app').innerHTML=h;
   seo(SE);syncUrl();
+  {const hh=document.getElementById('hero');if(hh)hh.hidden=(view==='product')||!RING.items.length}
   document.querySelectorAll('.nb button,.nl[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   document.querySelectorAll('.nl[data-c]').forEach(b=>b.classList.toggle('on',view==='cats'&&b.dataset.c===cat));
   if(view==='search'){res();const x=$('#tq');if(x&&x.value!==q)x.value=q}
@@ -919,7 +954,8 @@ $('#n1').innerHTML=svg('home');$('#n2').innerHTML=svg('search');$('#n3').innerHT
 Promise.all([fetch('products.json?v='+Date.now()).then(r=>r.json()),fetch('blog.json?v='+Date.now()).then(r=>r.ok?r.json():{posts:[]}).catch(()=>({posts:[]}))]).then(([d,b])=>{
   D=d;BP=(b.posts||[]).filter(p=>p.live!==false).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
   routeFrom(location.pathname,location.search);
-  initTags();buildNav();render(view==='cats'&&cat?'plist':undefined);NOP=false;initHero();loadPosts();hashGo();
+  buildSlugs();initHero();
+  initTags();buildNav();render(view==='cats'&&cat?'plist':undefined);NOP=false;loadPosts();hashGo();
 }).catch(()=>{$('#app').innerHTML='<div class="empty">Could not load deals. Please try again in a moment.</div>'});
 </script>
 </body>

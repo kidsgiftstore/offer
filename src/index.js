@@ -6,6 +6,16 @@ const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').rep
 const XML=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const catPath=(id,sub)=>'/category/'+enc(id)+(sub?'/'+slugf(sub):'');
 
+function buildSlugs(D){
+  const map={};
+  const add=(kind,it,title)=>{let s=slugf(it.slug||title)||kind+'-'+it.id,b=s,n=2;while(map[s])s=b+'-'+n++;map[s]={kind,it};it._slug=s};
+  (D.products||[]).filter(p=>p.active!==false).forEach(p=>add('prod',p,p.title));
+  (D.hero||[]).filter(h=>h.active!==false).forEach(h=>{
+    const linked=h.pid&&(D.products||[]).find(p=>p.id===h.pid&&p.active!==false);
+    if(linked)h._slug=linked._slug;else add('hero',h,h.name);
+  });
+  return map;
+}
 async function getJSON(env,origin,path){
   try{const r=await env.ASSETS.fetch(new Request(origin+path));if(!r.ok)return null;return await r.json()}catch(e){return null}
 }
@@ -54,6 +64,8 @@ function buildSitemap(D,B,base){
   if(act.some(p=>p.badge||p.deal||(+p.mrp>+p.price&&+p.price>0)))add('/deals',today);
   if(live.length)add('/blog',live.map(p=>p.date||'').sort().pop()||today);
   live.forEach(p=>add('/blog/'+enc(p.slug),p.date||today));
+  const SL=buildSlugs(D);
+  Object.keys(SL).forEach(k=>{const e=SL[k];if(!e.it.dummy)add('/product/'+enc(k),today)});
   (D.categories||[]).forEach(c=>{
     if(!act.some(p=>p.category===c.id))return;
     add(catPath(c.id),today);
@@ -107,6 +119,21 @@ export default{
           if(faq.length)ld.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))});
           m={path:'/blog/'+enc(p.slug),title:p.mtitle||(p.title+' | KidsGift'),desc:d,image:p.image,type:'article',h1:p.title,ld};
         }
+      }else if(m2=path.match(/^\/product\/([^\/]+)$/)){
+        const slug=decodeURIComponent(m2[1]),ent=buildSlugs(D)[slug];
+        if(ent){
+          const it=ent.it,isP=ent.kind==='prod',name=isP?it.title:it.name;
+          const dsc=(it.desc||(isP?it.deal:'')||('Check the latest price and details of '+name+'.')).replace(/\s+/g,' ').slice(0,160);
+          const abs=u=>/^https?:/i.test(u)?u:base+'/'+String(u).replace(/^\/+/,'');
+          const shots=[it.image].concat(it.images||[]).filter(Boolean).map(abs);
+          const cat=isP?(D.categories||[]).find(k=>k.id===it.category):null,u=base+'/product/'+enc(slug);
+          const crumbs=[{'@type':'ListItem',position:1,name:'Home',item:base+'/'}];
+          if(cat)crumbs.push({'@type':'ListItem',position:2,name:cat.name,item:base+catPath(cat.id)});
+          crumbs.push({'@type':'ListItem',position:crumbs.length+1,name,item:u});
+          m={path:'/product/'+enc(slug),title:name+' | KidsGift',desc:dsc,image:it.image,noindex:!!it.dummy,h1:name,ld:[
+            {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs},
+            {'@context':'https://schema.org','@type':'Product',name,image:shots,description:dsc}]};
+        }
       }else if(path==='/category'){
         m={path:'/category',title:'All Kids Gift Categories | KidsGift',desc:'Browse all kids gift categories: birthday gifts, toys, learning, baby gifts and more.',h1:'All Categories'};
       }else if(m2=path.match(/^\/category\/([^\/]+)(?:\/([^\/]+))?$/)){
@@ -125,7 +152,7 @@ export default{
         return new Response(html,{status:200,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=0, must-revalidate'}});
       }
       /* only real 404s for our own routes; everything else (home, files, ?q= search) goes to the static assets */
-      if(path==='/'||!/^\/(blog|category|deals)(\/|$)/.test(path))return env.ASSETS.fetch(request);
+      if(path==='/'||!/^\/(blog|category|deals|product)(\/|$)/.test(path))return env.ASSETS.fetch(request);
       const r404=await getAsset(env,origin,'/404');
       return new Response(await r404.text(),{status:404,headers:{'content-type':'text/html; charset=utf-8'}});
     }catch(e){
