@@ -2077,5 +2077,22 @@
   "posts": [],
   "banners": [],
   "redirects": [],
-  "hero": []
+  "hero": [
+    {
+      "name": "SANDROSE 10 inch Plastic Round wall Clock",
+      "image": "https://m.media-amazon.com/images/I/91AqCpiAeBL._SL1500_.jpg",
+      "images": [],
+      "price": "464",
+      "mrp": "999",
+      "platform": "Amazon",
+      "link": "https://www.amazon.in/s?k=Wall+clocks&i=kitchen&rh=n%3A976442031%2Cp_36%3A3444810031&_encoding=UTF8&content-id=amzn1.sym.99bb5a6d-e8cb-4ae0-81d2-3d37ec0ebddf&pd_rd_r=84f04f9c-e9bc-44c0-9b94-da9529e86aa2&pd_rd_w=mj6yL&pd_rd_wg=ncX2U&pf_rd_p=99bb5a6d-e8cb-4ae0-81d2-3d37ec0ebddf&pf_rd_r=DKW2AT1YK27EA65FTFBK&ref=pd_hp_d_r_btf_unk",
+      "desc": "Clock Size:- 24 cm x 24 cm x 4.5 cm (100% Made in India)\nMaterial of the frame: Plastic\nMaterial of the transparent face: Glass\nBig, clear representation of the numbers on the clock\nIdeal for living room, bedroom & offices\nPack contents: 1 Wall Clock",
+      "active": true,
+      "rating": "4",
+      "reviews": "166",
+      "highlights": [],
+      "slug": "sandrose-10-inch-plastic-round-wall-clock",
+      "id": "h1798626920778"
+    }
+  ]
 }
