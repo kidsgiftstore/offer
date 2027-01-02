@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="menu-v4">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KidsGift - Trusted Kids Gift Guide | Toys, Gifts & Amazon Deals</title>
@@ -425,6 +426,8 @@ const ART=`<svg class="art" viewBox="0 0 320 280" aria-hidden="true"><defs><radi
 <circle cx="190" cy="120" r="46" fill="#f5b400"/><circle cx="190" cy="120" r="46" fill="none" stroke="#ffd45c" stroke-width="7"/><circle cx="190" cy="120" r="29" fill="#e08a00"/><text x="190" y="132" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="34" fill="#fff">%</text>
 <rect x="222" y="22" width="40" height="40" rx="10" fill="#e8590c"/><rect x="268" y="22" width="40" height="40" rx="10" fill="#d6336c"/><rect x="222" y="68" width="40" height="40" rx="10" fill="#d6336c"/><circle cx="284" cy="88" r="16" fill="#f5b400"/></svg>`;
 /* header / nav */
+const menuShow=n=>{n.classList.add('open');const m=n.querySelector('.mm');if(m)m.style.display='grid'};
+const menuHide=n=>{n.classList.remove('open');const m=n.querySelector('.mm');if(m)m.style.display='none'};
 function buildNav(){
   const s=D.settings,cs=D.categories;
   $('#tbn').textContent=s.siteName||'KidsGift.in';
@@ -433,16 +436,21 @@ function buildNav(){
   $('#mn').innerHTML=`<div class="ni"><button class="allb">${svg('menu')}All Categories</button><div class="mm am">${cs.map(c=>`<a class="ms" href="${catUrl(c.id)}">${svg(c.icon)}${esc(c.name)}</a>`).join('')}</div></div>
   <a class="nl" data-v="home" href="/">${svg('home')}Home</a>
   ${cs.slice(0,5).map(c=>`<div class="ni"><a class="nl" data-c="${esc(c.id)}" href="${catUrl(c.id)}">${svg(c.icon)}${esc(c.name)}${svg('down',0,'cv')}</a><div class="mm"><a class="ms all" href="${catUrl(c.id)}">All ${esc(c.name)}</a>${(c.subs||[]).map(x=>`<a class="ms" href="${catUrl(c.id,x)}">${esc(x)}</a>`).join('')}</div></div>`).join('')}`;
-  const closeMenus=except=>document.querySelectorAll('#mn .ni.open').forEach(x=>{if(x!==except)x.classList.remove('open')});
+  document.querySelectorAll('#mn .mm').forEach(m=>{m.style.display='none';m.style.gridTemplateColumns=m.classList.contains('am')?'repeat(4,minmax(0,1fr))':'repeat(3,minmax(0,1fr))'});
+  const closeMenus=except=>document.querySelectorAll('#mn .ni').forEach(x=>{if(x!==except)menuHide(x)});
   document.querySelectorAll('#mn .ni').forEach(n=>{const m=n.querySelector('.mm');if(!m)return;let t=0;
     const fit=()=>{m.classList.remove('rt');const r=m.getBoundingClientRect();if(r.right>innerWidth-12)m.classList.add('rt')};
-    const open=()=>{clearTimeout(t);closeMenus(n);n.classList.add('open');fit()};
+    const open=()=>{clearTimeout(t);closeMenus(n);menuShow(n);fit()};
     n.addEventListener('mouseenter',open);
-    n.addEventListener('mouseleave',()=>{t=setTimeout(()=>n.classList.remove('open'),120)});
+    n.addEventListener('mouseleave',()=>{t=setTimeout(()=>menuHide(n),120)});
     n.addEventListener('focusin',open);
-    n.addEventListener('focusout',e=>{if(!n.contains(e.relatedTarget))n.classList.remove('open')});
-    n.addEventListener('click',e=>{if(e.target.closest('a')){clearTimeout(t);n.classList.remove('open');if(document.activeElement)document.activeElement.blur()}})});
+    n.addEventListener('focusout',e=>{if(!n.contains(e.relatedTarget))menuHide(n)});
+    n.addEventListener('click',e=>{if(e.target.closest('a')){clearTimeout(t);menuHide(n);if(document.activeElement)document.activeElement.blur()}})});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mn'))closeMenus()});
+  addEventListener('scroll',()=>closeMenus(),{passive:true});
+  addEventListener('blur',()=>closeMenus());
+  const mn=document.getElementById('mn');if(mn)mn.addEventListener('mouseleave',()=>setTimeout(()=>{if(!mn.matches(':hover'))closeMenus()},160));
 }
 /* hero carousel */
 const DEF=[
@@ -916,7 +924,7 @@ function render(t){
   }else{h+=catPage(A)}
   h+=footer();
   $('#app').innerHTML=h;
-  document.querySelectorAll('#mn .ni.open').forEach(x=>x.classList.remove('open'));
+  document.querySelectorAll('#mn .ni').forEach(menuHide);
   seo(SE);syncUrl();
   {const hh=document.getElementById('hero');if(hh)hh.hidden=(view==='product')||!RING.items.length}
   document.querySelectorAll('.nb button,.nl[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
